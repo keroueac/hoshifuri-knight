@@ -30,7 +30,7 @@ nav{display:flex;gap:12px}
 .box,nav button,.action,.weapon{border:2px solid var(--edge);border-radius:10px;box-shadow:0 0 0 2px #0a0c20,0 4px 0 1px #08091c,inset 0 2px #ffffff16,inset 0 0 0 3px #0c102480;background:linear-gradient(175deg,#242a48,#13172f 85%)}
 nav button{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:#181c39e6;border-color:#7176a2}
 nav canvas{width:26px}
-nav button:active,.action:not(:disabled):active,.weapon:not(:disabled):active{transform:translateY(3px);box-shadow:0 0 0 2px #08091c,inset 0 3px 5px #070b21}
+nav button:active,.action:not(#guard):not(:disabled):active,.weapon:not(:disabled):active{transform:translateY(3px);box-shadow:0 0 0 2px #08091c,inset 0 3px 5px #070b21}
 #field{flex:1;min-height:0;width:min(100%,1070px);position:relative;--unit:clamp(95px,min(18vw,23vh),210px);--foot:clamp(36px,7vh,86px)}
 #combo{position:absolute;left:6%;top:11%;color:#ffdf81;font:1000 italic 25px/1 Arial,sans-serif;filter:drop-shadow(0 3px 0 #17122a) drop-shadow(0 0 3px #211633);-webkit-text-stroke:4px #251832;paint-order:stroke fill}
 #combo b{font-size:2.1em;margin-right:5px}
@@ -45,72 +45,41 @@ nav button:active,.action:not(:disabled):active,.weapon:not(:disabled):active{tr
 .enemy .sprite{width:85%;bottom:9%}
 .enemy.boss .sprite{width:92%}
 .plinth{position:absolute;width:98%;bottom:0}
-.info{position:absolute;bottom:99%;display:flex;align-items:center;flex-direction:column;gap:6px;width:80%;min-width:74px;filter:drop-shadow(0 2px #19112d)}
 .count{font:900 26px/34px Georgia,serif;position:relative;color:#fff7e6;min-width:38px;height:38px;padding:0 4px;box-shadow:0 0 0 2px #30152a,inset 0 -4px #8f243b;border:2px solid #ffe198;border-radius:9px;background:linear-gradient(#ff7659,#c52f48)}
 .count:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#ffe198}
 .count.stun{background:#b26b09;box-shadow:0 0 0 2px #321a21}
-.vitals{display:grid;width:100%;gap:2px;background:#171528;border:2px solid #171528;border-radius:4px;overflow:hidden}
 .vitals i,.track{position:relative;display:block;background:#39344e;height:8px}
 .vitals i+i{height:4px}
 .vitals em,.track i{display:block;height:100%;background:linear-gradient(#ff9797 25%,#fb5364 25% 72%,#d33152 72%);transition:width .16s}
 .vitals i+i em{background:#ffcd51}
 .enemy.chosen .plinth{filter:drop-shadow(0 -3px #fff7a1) drop-shadow(0 0 9px #fbcb47)}
-.chosen .info:before{content:"";position:absolute;bottom:calc(100% + 5px);width:24px;height:14px;clip-path:polygon(0 0,50% 22%,100% 0,50% 100%);background:#fff278;animation:point .65s infinite alternate}
-@keyframes point{to{transform:translateY(-5px)}}
 #call{position:absolute;left:50%;transform:translate(-50%,-50%);top:46%;z-index:7;pointer-events:none;text-align:center;color:var(--gold);font:bold 32px Georgia,"Yu Mincho",serif;white-space:nowrap;text-shadow:0 3px #241531,0 0 14px #140e21;letter-spacing:.08em}
 .pop{position:absolute;pointer-events:none;white-space:nowrap;z-index:9;animation:pop .88s ease-out forwards;font:1000 italic clamp(22px,3.3vw,40px)/1.12 Arial,sans-serif;text-shadow:0 3px #201629;filter:drop-shadow(0 0 2px #120f24);-webkit-text-stroke:5px #241833;paint-order:stroke fill;text-align:center}
 .pop small{display:block;font-size:.55em}
 @keyframes pop{0%{transform:translate(-50%,0) scale(.6);opacity:.4}18%{transform:translate(-50%,-22px) scale(1.14);opacity:1}36%,67%{transform:translate(-50%,-30px)}100%{transform:translate(-50%,-52px);opacity:0}}
-#hud{width:var(--hud);display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 18%;grid-template-rows:auto auto;gap:var(--space);position:relative}
-#status{grid-column:1/3;padding:10px 17px;display:grid;gap:7px;align-content:center}
-.stat{display:grid;grid-template-columns:24px 30px 1fr 81px;align-items:center;gap:6px;font:bold 17px/1 Arial,sans-serif}
-.stat canvas{width:23px}
-.stat strong{text-align:right;font-variant-numeric:tabular-nums}
-.stat small{color:#b6bad2;font-size:14px}
 .track{height:16px;border:2px solid #090d21;box-shadow:0 1px #666989;border-radius:4px;overflow:hidden;background:#323851}
 .track i{background:linear-gradient(#baff90 0 20%,#5fe478 20% 70%,#26b965 70%);width:100%}
 #ap{display:flex;gap:3px;background:#10132a}
 #ap i{flex:1;background:#3c4260}
 #ap .full{background:linear-gradient(#ffb296 0 20%,#ff6067 20% 70%,#d83250 70%)}
-#logBox{grid-column:3/5;min-width:0;padding:9px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px;background:#11152ef5}
-#logBox h2{font-size:12px;letter-spacing:.1em;color:var(--gold);display:flex;gap:8px;align-items:center}
-#logBox h2:after{content:"";flex:1;height:1px;background:#474969}
-#log{height:3.1em;overflow:auto;scrollbar-width:thin;scrollbar-color:#626889 transparent;font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums;color:#d0d5ef;touch-action:pan-y;user-select:text}
-#log div:last-child{color:#fff9e7}
-#log div:before{content:"›";color:#f2c77d;margin-right:7px}
-.weapon{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;border-color:var(--rim);background:radial-gradient(ellipse at 50% 40%,var(--glow),transparent 65%),linear-gradient(145deg,#30385b,#151932 70%);padding:10px 12px 0;isolation:isolate}
-.weapon:nth-of-type(1){--rim:#80b6ff;--glow:#3769ac;--tint:#a8d5ff}
-.weapon:nth-of-type(2){--rim:#5dd4ce;--glow:#13676b;--tint:#87efe0}
-.weapon:nth-of-type(3){--rim:#c19aff;--glow:#664496;--tint:#dac1ff}
-.wtitle{display:flex;align-items:center;gap:8px;justify-content:center;font-size:14px;white-space:nowrap}
-.wtitle b{font-size:11px;color:var(--tint);border:1px solid var(--rim);padding:2px 5px;border-radius:4px;background:#0d122884}
-.art{display:grid;place-items:center;position:relative;flex:1}
-.art:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 22deg,#ffffff0d 0 9deg,transparent 9deg 30deg);mask-image:radial-gradient(closest-side,black,transparent)}
-.art canvas{width:clamp(64px,10vh,96px);filter:drop-shadow(0 4px #0b0d2455)}
-.skill,.next,.cost{display:flex;align-items:center;justify-content:center}
-.skill{font-size:clamp(15px,1.55vw,21px);line-height:1.5;white-space:nowrap;gap:8px;margin:0 0 8px}
-.cost{gap:3px;font:900 20px/1 Arial;color:#fff}
-.cost small{font-size:11px;color:#ff8c97}
-.next{border-top:1px solid #74769788;gap:9px;color:#c7cee7;font-size:13px;min-height:34px;white-space:nowrap}
-.next b{font:900 10px Arial;letter-spacing:.06em;color:var(--tint)}
-.next .cost{font-size:13px;color:#cccfe6}
-.next .cost small{font-size:9px}
-.weapon.poor{filter:saturate(.45) brightness(.72)}
-.poor .cost{color:#ff8282}
-#actions{display:grid;grid-template-rows:1fr 33%;gap:var(--space)}
-.action{display:flex;align-items:center;justify-content:center;position:relative;gap:5px;white-space:nowrap}
-#guard{background:radial-gradient(#4390e6,#18448d 80%);border-color:#8fcbff;flex-direction:column;gap:1px;font-size:20px}
-#guard small{font-size:11px;color:#c3ddff}
-#guardArt{width:clamp(52px,8.3vh,84px)}
-#meat{background:linear-gradient(#914332,#62273a);border-color:#efa775;font-size:18px}
-#meat canvas{width:45px}
-#meat span{font:900 16px Arial;color:#ffdb94}
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(1.19)}}
-#guard.ready{box-shadow:0 0 0 2px #fff7c2,0 0 24px #6af6ff;background:radial-gradient(#62dfff,#2250c7)}
-#ring{display:none;position:absolute;top:50%;left:50%;height:80%;aspect-ratio:1;border:3px solid #fff;border-radius:50%;box-shadow:0 0 9px #00fffa,inset 0 0 6px #51f9ff;pointer-events:none;z-index:10}
-.ready #ring,.ready:before{display:block}
-.ready:before{content:"";position:absolute;height:80%;aspect-ratio:1;border-radius:50%;border:3px dashed #ffdb72;left:50%;top:50%;transform:translate(-50%,-50%)}
-#guard.pressed{filter:brightness(1.65)}
+/* 星の中心を共有する盾・照準・パリィの光 */
+#stance{aspect-ratio:58/54;filter:none}
+#bodyArt{display:block;width:100%;transform-origin:50% 100%;filter:drop-shadow(0 4px #130f2a45)}
+#buckler{position:absolute;left:77%;top:69%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%)}
+/* 32pxの盾の中央の星は (16.5,15.5)。半ピクセルを補正する。 */
+#shieldArt{width:100%;display:block;transform:translate(-1.5625%,1.5625%);filter:drop-shadow(0 3px #150d255c)}
+#pivot,#sight,#ring,.parryLight{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+#pivot{width:0;height:0}
+#sight,#ring{border-radius:50%;width:116%;aspect-ratio:1;display:none}
+#hero.aiming{z-index:4}
+#hero.aiming #sight,#hero.aiming #ring{display:block}
+#sight{border:clamp(2px,.23vw,3px) dashed #ffe382;box-shadow:0 0 0 1px #19132a99,inset 0 0 0 1px #19132a99,0 0 8px #ffc65a94}
+#ring{border:clamp(2px,.25vw,4px) solid #f7ffff;box-shadow:0 0 3px #1464c9,0 0 10px #53edff,inset 0 0 6px #46edff;will-change:transform}
+.parryLight{width:126%;aspect-ratio:1;border:3px solid #fff8a0;border-radius:50%;box-shadow:0 0 12px #ffc649,inset 0 0 13px #fff2a0;animation:parryPulse .36s ease-out forwards}
+.parryLight:before{content:"";position:absolute;inset:-30%;background:linear-gradient(#ffdb6c,#fff,#ffdb6c);clip-path:polygon(50% 0,55% 39%,81% 19%,61% 45%,100% 50%,61% 55%,81% 81%,55% 61%,50% 100%,45% 61%,19% 81%,39% 55%,0 50%,39% 45%,19% 19%,45% 39%)}
+@keyframes parryPulse{from{transform:translate(-50%,-50%) scale(.25);opacity:1}40%{opacity:1}to{transform:translate(-50%,-50%) scale(1.65);opacity:0}}
+
 dialog{width:min(360px,92vw);color:white;padding:24px;margin:auto}
 dialog::backdrop{background:#080c23ac}
 dialog h2{font-size:21px;color:var(--gold);text-align:center;margin-bottom:20px}
@@ -122,44 +91,21 @@ input{width:100%;accent-color:var(--gold);margin:12px 0 22px}
 #result h2{font:900 30px Georgia;color:#ffe49f;letter-spacing:.07em;margin:12px 0}
 #result p{margin-bottom:22px}
 #result canvas{width:90px}
-@media(max-height:720px) and (min-width:701px){
- #game{padding-bottom:12px}header{padding-top:12px}#field{--foot:32px;--unit:min(18vw,21vh)}#hud{gap:9px}#status,#logBox{padding:6px 14px}.weapon{padding-top:6px}.art canvas{width:62px}.next{min-height:27px}.skill{margin-bottom:4px}#guardArt{width:48px}#guard{font-size:16px}#combo{top:4%;font-size:20px}
-}
-@media(max-width:870px){
- :root{--space:9px}.weapon{padding-inline:5px}.wtitle{gap:4px;font-size:13px}.wtitle b{font-size:10px;padding:2px 3px}.next{gap:5px;font-size:12px}.skill{gap:5px}.cost{font-size:17px}#status{padding-inline:10px}.stat{grid-template-columns:20px 25px 1fr 67px;font-size:15px}.stat small{font-size:12px}.stat canvas{width:19px}
-}
 @media(max-width:700px){
- :root{--space:8px;--hud:min(96%,540px)}
- #game{min-height:620px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ #game{min-height:560px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
  header{padding: max(12px,env(safe-area-inset-top)) 3% 0}
  h1{font-size:clamp(14px,3.75vw,20px);gap:4px;letter-spacing:0}
  #round{height:34px;width:clamp(108px,31vw,152px);font-size:11px;gap:6px;letter-spacing:0}
  #round b{font-size:17px}.diamond{display:none}
  nav{gap:8px}nav button{width:34px;height:34px}nav canvas{width:21px}
  #field{--unit:min(30vw,18vh,166px);--foot:clamp(35px,7vh,64px)}
- #hero{left:18%}.enemy .info{gap:5px;width:88%;min-width:60px}
+ #hero{left:18%}
  .count{font-size:20px;height:30px;line-height:26px;min-width:30px}
  .vitals i{height:6px}.vitals i+i{height:3px}
  #combo{top:9%;font-size:18px}
- #hud{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto}
- #status{grid-column:1/3;grid-row:1;gap:8px;padding:10px 8px}
- .stat{grid-template-columns:17px 22px 1fr 58px;font-size:13px;gap:4px}.stat canvas{width:17px}.stat small{font-size:10px}.track{height:13px}#ap{gap:2px}
- #logBox{grid-column:1/3;grid-row:2;padding:5px 8px}
- #logBox h2{font-size:10px}
- #log{font-size:clamp(10px,2.72vw,13px)}
- #actions{grid-column:3;grid-row:1/3;grid-template-rows:1fr 32%;gap:7px}
- #guard{font-size:15px;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;justify-items:center;align-items:end;gap:0 2px;padding:5px 0}
- #guardArt{width:clamp(42px,12vw,58px);grid-row:1/3;align-self:center}
- #guard small{align-self:start;font-size:10px}
- #meat{font-size:14px;gap:3px}#meat canvas{width:32px}#meat span{font-size:13px}
- .weapon{grid-row:3;padding:6px 2px 0}
- .wtitle{flex-direction:column;gap:3px;font-size:12px}.wtitle b{border:none;background:none;padding:0;letter-spacing:.12em;font-size:10px}
- .art canvas{width:clamp(56px,8.5vh,82px)}.skill{font-size:clamp(12px,3.55vw,17px);margin:0;flex-direction:column;gap:2px}.cost{font-size:16px;gap:2px}.cost small{font-size:10px}
- .next{margin-top:6px;display:grid;grid-template-columns:auto auto;font-size:11px;gap:1px 4px;padding:4px 0;line-height:1.3}.next b{font-size:9px}.next .cost{font-size:11px;grid-column:1/3}
  #call{font-size:23px}
 }
-@media(max-width:378px){#guardArt{width:32px}#guard{font-size:13px}h1 canvas{display:none}.stat{grid-template-columns:0 20px 1fr 55px}.stat canvas{display:none}.stat b{grid-column:2}.next{font-size:10px;gap:2px}#log{font-size:10px}}
-@media(max-height:700px) and (max-width:700px){#field{--foot:32px;--unit:min(27vw,16vh)}.art canvas{width:48px}#status{padding-block:6px}#logBox h2{display:none}#guardArt{width:37px}.next{margin-top:3px;padding:2px 0}.weapon{padding-top:4px}#combo{top:4%}}
+@media(max-width:378px){h1 canvas{display:none}}
 /* 星環の迷宮 */
 #round{width:240px}
 #route{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 9px);white-space:nowrap;text-align:center;font-size:13px;color:#faf0d2;letter-spacing:.06em;text-shadow:0 2px 2px #060824,0 0 5px #050522}
@@ -168,7 +114,7 @@ input{width:100%;accent-color:var(--gold);margin:12px 0 22px}
 #book{border-color:#c59e64}
 #sky{transition:filter .65s}
 #field .trio{width:min(calc(var(--unit)*.77),20%);height:min(calc(var(--unit)*.74),19vw)}
-.trio .info{width:92%}
+
 .enemy .sprite{rotate:0deg}
 #field .trio .sprite{width:89%}
 #hero{z-index:2}
@@ -196,9 +142,6 @@ dialog.box::backdrop{background:#09091ed6}
 .item strong{color:var(--gold);font-size:16px}
 .item small{font-size:12px;color:#e9edff;display:block}
 .pickMark{position:absolute;top:9px;right:12px;font-size:12px;color:#97e6ef}
-.moves{display:flex;flex-direction:column;color:#bad0eb;font-size:12px}
-.moves b{color:#fffaf2}
-.moves em{color:#ff9b9e;font:bold 11px Arial}
 .subtle{font-size:14px;border:1px solid #696f91;color:#eaeafa;background:#202342;border-radius:6px;padding:10px 16px;display:block;margin:15px auto 0}
 .bottomRow .subtle{margin-inline:0}
 .perk{text-align:center;font-size:16px;color:#96efb2}
@@ -225,13 +168,13 @@ dialog.box::backdrop{background:#09091ed6}
  nav{gap:6px}nav button{width:31px;height:32px}
  #warning{font-size:11px;top:calc(100% - var(--foot) + 6px)}
  #field .trio{height:calc(var(--unit)*.66)}
- .trio .info{min-width:0}
+
  #journey,#catalog{padding:15px 12px}
  .hint{font-size:11px;margin:9px 0}
  .item{gap:7px;line-height:1.45}
  .item canvas{width:40px}
  .item strong{font-size:14px}
- .moves,.item small,.pickMark{font-size:11px}
+ .item small,.pickMark{font-size:11px}
  .choice,.found{padding:7px 5px}
  .shelf span{font-size:10px;gap:1px}
  .shelf canvas{width:25px}
@@ -349,6 +292,236 @@ dialog.box::backdrop{background:#09091ed6}
 .pin.here.high span{top:calc(100% + 10px);bottom:auto}
 #west,#east{top:auto;bottom:4px;transform:none;height:38px;font-size:28px}
 @media(max-width:700px){#west,#east{height:32px;font-size:22px}}
+#tuning{width:min(398px,94vw);max-height:94dvh;padding:20px 23px;overflow-y:auto}
+#tuning h2{margin-bottom:12px}
+#tuning input{display:block;margin:9px 0 15px}
+#tuning .hint{margin:0 0 12px;font-size:12px}
+#tuning .subtle{margin:0 auto 14px;font-size:12px;padding:6px 12px}
+#tuning .rates{border-top:1px solid #51587b;padding-top:14px}
+#tuning #parryHint{color:#dedff8;line-height:1.5}
+#parryOut{color:#ffb79d}
+#tuning #enemyParry{accent-color:#ffac81}
+#rally{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap;--flare:#8ef5ff;--aura:#16448b;filter:drop-shadow(0 3px 0 #110e28)}
+#rally.hostile{--flare:#ffb194;--aura:#982741}
+#rally:not([hidden])~#route{visibility:hidden}
+#rallyBox{position:relative;background:var(--flare);clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);padding:6px 30px 8px;isolation:isolate;font-size:19px;letter-spacing:.04em;text-shadow:0 2px #120f26}
+#rallyBox:before{content:"";position:absolute;inset:2px 4px;clip-path:inherit;z-index:-1;background:linear-gradient(90deg,#16142c,var(--aura),#16142c)}
+#rallyBox b{font:900 italic 1.34em/1 Georgia;color:#ffea9a}
+#rallySide{font-size:12px;margin:4px auto 0;border-radius:4px;background:#0e1029dd;padding:2px 10px;width:fit-content;color:var(--flare)}
+#spar{position:absolute;bottom:4px;left:18%;width:64%;display:flex;gap:4px}
+#spar i{height:3px;flex:1;background:#ffffff38;transform:skew(-22deg)}
+#spar i.lit{background:#fff28e;box-shadow:0 0 4px #ffbd4c}
+#field .deflect:after{content:"";position:absolute;pointer-events:none;left:-5%;top:10%;width:48%;height:78%;border-left:5px solid var(--spark);border-radius:50%;box-shadow:inset 10px 1px 12px -5px var(--spark);animation:arc .32s ease-out forwards}
+@keyframes arc{from{scale:.5;opacity:.7}40%{opacity:1}to{scale:1.25;opacity:0}}
+@media(max-width:700px),(max-height:670px){
+ #rallyBox{font-size:14px;padding:4px 18px 8px}
+ #rallySide{font-size:10px;margin-top:2px}
+ #rally{top:calc(100% + 4px)}
+ #tuning{padding:14px 16px}
+ #tuning input{margin:7px 0 11px}
+}
+@media(max-width:390px){#rallyBox{font-size:12px}}
+/* 所持品と行動ボタン */
+[hidden]{display:none!important}
+#hud{width:var(--hud);position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space);grid-template-areas:"actions" "bag"}
+.use{background:linear-gradient(160deg,#242d50,#131830);border:2px solid #535c87;box-shadow:inset 0 2px #ffffff13,0 3px #07091b;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:7px}
+#bag{grid-area:bag;min-width:0;display:grid;gap:var(--space)}
+#weapons,#supplies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space)}
+.weapon{position:relative;padding:6px 3px 8px;background:radial-gradient(ellipse at 50% 36%,#384c7b,transparent 65%),linear-gradient(#222849,#141932);display:flex;align-items:center;flex-direction:column;justify-content:center;border-color:#60729e}
+.tag{position:absolute;top:6px;left:6px;background:#33192e;border:1px solid #ae4c65;border-radius:5px;color:#ffafb4;padding:2px 5px;font:bold 12px Arial;z-index:1}
+.weapon[aria-pressed=true]{border-color:#ffdd85;box-shadow:inset 0 0 0 2px #af6c35,0 0 12px #ffbc4761,0 4px #090919;background:radial-gradient(ellipse at 50% 32%,#996444,transparent 70%),linear-gradient(#593e42,#302037)}
+.weapon[aria-pressed=true]:after{content:"✓";position:absolute;right:5px;top:5px;background:linear-gradient(#fff1ab,#ecad52);border-radius:50%;font:bold 15px/20px Arial;width:20px;color:#462233;text-shadow:none}
+.weapon.poor .tag{color:#fff;background:#ad2945}
+.art{display:block;position:relative;isolation:isolate}
+.art:before{content:"";position:absolute;inset:-10%;background:repeating-conic-gradient(#ffffff0e 0 9deg,transparent 9deg 30deg);mask-image:radial-gradient(closest-side,black,transparent);z-index:-1}
+.art canvas{display:block;width:clamp(58px,9vh,84px);filter:drop-shadow(0 3px #100c24)}
+.weapon strong{font-size:16px;white-space:nowrap}
+.numbers{display:flex;justify-content:space-evenly;width:98%;border-top:1px solid #becaf040;margin-top:6px;padding-top:5px;font-size:12px;color:#b9cff0}
+.numbers span+span{color:#f7cf79}
+.numbers b{font:bold 15px Arial;color:white}
+.use{padding:6px 3px;position:relative;font-size:14px;min-height:54px;text-align:left}
+.use canvas{width:39px}
+.use b{color:#e2e6ff;font:bold 12px Arial;align-self:flex-start}
+.use small,.action small{display:block;color:var(--gold);font-size:12px}
+.use.spent{filter:saturate(.1);opacity:.55}
+.use:disabled:not(.spent){filter:brightness(.82)}
+/* 行動メニュー。ガード中も元の行の高さを保ち、戦場を動かさない。 */
+#actions{grid-area:actions;display:grid;grid-template-columns:1.16fr 1fr;grid-template-rows:clamp(78px,12.4vh,132px);gap:var(--space)}
+.action{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.6vw,24px);white-space:nowrap;letter-spacing:.06em;font-size:clamp(26px,3.4vw,42px);font-weight:900;text-shadow:0 3px #51192b,0 1px 6px #561424aa;color:#fffdf2;border-width:3px;border-radius:14px;box-shadow:inset 0 3px #ffffff4a,inset 0 -6px #2c011644,0 0 0 2px #080921,0 5px #050516;isolation:isolate;overflow:hidden}
+.action:before{content:"";position:absolute;inset:3px;z-index:-1;border:1px solid #fff4c94a;border-radius:9px;background:linear-gradient(140deg,#ffffff18 25%,transparent 25.2% 73%,#220e2814 73.2%);pointer-events:none}
+.action canvas{height:76%;width:auto;filter:drop-shadow(0 4px 0 #270b2d51)}
+.action small{display:block;font:bold clamp(16px,1.5vw,21px)/1.4 Arial,sans-serif;letter-spacing:.02em;color:#fff4bf}
+#strike{border-color:#ffcb75;background:linear-gradient(#ff8253,#ea3f38 50%,#c92b3c 51%,#9c1935)}
+#strike:disabled{filter:saturate(.25) brightness(.77)}
+#meat{border-color:#ffd58b;background:linear-gradient(#f4a43f,#ce6322 50%,#b4451f 51%,#8c331c)}
+#hud.guarding #bag{visibility:hidden;pointer-events:none}
+#guard{position:absolute;inset:0;width:100%;height:100%;z-index:5;flex-direction:column;gap:clamp(6px,1.2vh,16px);touch-action:none;background:radial-gradient(ellipse at 50% 34%,#2a68ba,#193f83 65%,#102451);border-color:#7daee9;color:white;text-shadow:0 3px 0 #102f65,0 1px 9px #091e53;font-size:clamp(33px,5vh,52px);line-height:1.25;letter-spacing:.12em}
+#guard:before{inset:6px;border:1px solid #bfe6ff69;box-shadow:inset 0 0 0 3px #163c7e66,0 0 0 1px #0c30689c;background:repeating-conic-gradient(from -6deg at 50% 38%,#d6faff09 0 12deg,transparent 12deg 24deg);mask-image:linear-gradient(#fff, #fff9)}
+#guard.ready{background:radial-gradient(ellipse at 50% 36%,#388ada,#1957af 61%,#14377d);border-color:#9fe9ff;box-shadow:0 0 16px #3ea9ff66,inset 0 4px #e0fdff61,inset 0 -7px #0e245a70,0 4px #080f27}
+#guard.pressed{filter:brightness(1.36)}
+#guardArt{height:43%;filter:drop-shadow(0 5px #08143660) drop-shadow(0 0 16px #93e8ff42)}
+#guard b:before,#guard b:after{content:"✦";font-size:.55em;color:#ffe6a1;display:inline-block;vertical-align:.2em;margin-inline:16px;letter-spacing:0}
+#guard small{color:#deefff;font:700 clamp(14px,2vh,19px)/1.6 "Yu Gothic",sans-serif;letter-spacing:.06em;margin-top:5px;text-shadow:0 2px #0d2751}
+@media(max-width:700px){
+ #actions{grid-template-rows:clamp(78px,12.8vh,122px)}
+ .action{font-size:clamp(25px,7.5vw,36px);gap:1.5vw;letter-spacing:.025em}
+ .action canvas{width:min(16vw,9vh);height:auto}
+ .action small{font-size:clamp(15px,4.2vw,19px)}
+ #guardArt{width:auto;height:40%}
+ #strike.powered small{font-size:clamp(11px,3.2vw,15px)}
+}
+@media(max-height:625px){
+ #actions{grid-template-rows:73px}
+ .action{font-size:24px}
+ .action small{font-size:14px}
+}
+#rally.finisher{--aura:#923956;--flare:#ffec93}
+#warning{z-index:3;pointer-events:none}
+
+@media(min-width:701px) and (max-width:900px){
+ .use{gap:4px;font-size:12px}
+ .use canvas{width:30px}.weapon strong{font-size:14px}.tag{font-size:10px;padding:2px}
+ .numbers{font-size:11px}.numbers b{font-size:13px}
+}
+@media(min-width:701px) and (max-height:720px){
+ #game{padding-bottom:10px}header{padding-top:10px}#field{--foot:33px;--unit:min(17vw,19vh)}
+ #hud{--space:8px}.art canvas{width:48px}.weapon{padding-block:4px}
+ .numbers{margin-top:3px;padding-top:3px}.use{min-height:45px;padding-block:3px}.use canvas{max-width:33px}
+ #combo{top:4%;font-size:20px}
+}
+@media(max-width:700px){
+ #hud{--space:8px}
+ .weapon{padding:13px 1px 6px;font-size:12px}
+ .weapon strong{font-size:clamp(11px,3.25vw,15px)}
+ .art canvas{width:clamp(45px,6.45vh,66px)}
+ .tag{top:3px;left:3px;font-size:10px;padding:1px 3px}
+ .weapon[aria-pressed=true]:after{font-size:12px;line-height:16px;width:16px;top:3px;right:3px}
+ .numbers{font-size:10px;margin-top:4px;padding-top:3px;line-height:1.1}
+ .numbers b{font-size:13px;display:block;margin-top:2px}
+ .use{flex-direction:column;text-align:center;gap:1px;padding:3px 0 5px;font-size:12px}
+ .use canvas{width:clamp(26px,4.1vh,38px)}
+ .use small{font-size:11px}.use b{position:absolute;right:4px;top:4px;font-size:10px}
+ #field{--unit:min(29vw,16vh,150px);--foot:clamp(32px,5.3vh,60px)}
+ #combo{font-size:16px;top:6%}
+}
+@media(max-width:365px){
+ #hud{--space:6px}.weapon strong{font-size:10px}
+ .numbers b{font-size:12px}.use{font-size:11px}.use small{font-size:10px}
+}
+@media(max-width:700px) and (max-height:740px){
+ #hud{--space:6px}
+ #field{--unit:min(26vw,14vh);--foot:30px}
+ .weapon{padding:12px 1px 4px}.art canvas{width:39px}.numbers{margin-top:2px;padding-top:2px}
+ .use{padding-block:2px}.use canvas{width:24px}
+
+}
+@media(max-width:700px) and (max-height:625px){
+ .numbers b{display:inline;font-size:11px}.numbers{font-size:9px}.art canvas{width:33px}
+ #field{--unit:min(24vw,12vh);--foot:27px}
+ #combo{font-size:13px}.count{height:24px;min-width:25px;line-height:20px;font-size:16px}
+}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:15px}
+#tabs button{padding:9px 0;font-size:clamp(10px,3.1vw,13px);border:1px solid #515a85;border-radius:5px;background:#171936}
+#tabs button[aria-pressed=true]{background:#4f3b39;color:#ffe491;border-color:#dbac6b}
+#tabs button:focus{outline-offset:1px;outline-width:1px}
+#history{max-height:48dvh;overflow:auto;user-select:text;margin-bottom:14px}
+#history div{display:grid;grid-template-columns:auto auto;padding:10px 6px;gap:4px;border-top:1px solid #595f86;align-items:center;font-size:13px}
+#history small{grid-column:1/3;color:#b8cbed}
+#history span{text-align:right;font-size:11px}
+#history .MIRACLE{color:#ffe386}#history .JUST{color:#8bf8ff}#history .MISS{color:#ff959c}
+.editRow{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:5px;font-size:13px;margin:7px 0}
+#effects .editRow{grid-template-columns:1.5fr 1.4fr .75fr}
+.editRow span{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.editRow span:first-child{justify-content:start}
+.editRow:first-child{font-size:12px;color:var(--gold)}
+.editRow canvas{width:26px}
+#tuning input[type=number]{border:1px solid #535e87;background:#10152e;padding:6px 1px 6px 4px;border-radius:4px;margin:0;font:16px Arial;min-width:0;max-width:74px;text-align:center}
+#tuning .editRow+.subtle{margin-top:15px}
+#lastLog{margin:0 auto 10px;width:100%}
+@media(max-width:380px){.editRow{font-size:11px}.editRow canvas{width:20px}#tuning{padding-inline:10px}#history div{font-size:11px}}
+@media(min-width:701px){
+ #game{padding-bottom:clamp(12px,2vh,28px)}
+ #field{--foot:clamp(32px,5.3vh,60px);--unit:min(17vw,20vh,210px)}
+ .art canvas{width:clamp(48px,7.5vh,80px)}
+}
+@media(min-width:701px) and (max-height:740px){
+ #hud{--space:8px}#field{--unit:min(16vw,17.2vh)}
+ .art canvas{width:43px}
+ .weapon{padding-block:3px}.weapon strong{font-size:14px}
+}
+@media(max-width:400px){.item small{font-size:10px}.item strong{font-size:13px}}
+@media(max-width:360px){.item small{font-size:9px}}
+@media(max-width:700px) and (max-height:600px){
+ #rally{left:45%}#rallyBox{font-size:11px;padding-inline:12px}
+}
+.count.stun{color:#fff295;letter-spacing:1px;font-size:clamp(11px,1.4vw,18px)}
+.starfall{position:absolute;left:50%;bottom:28%;height:clamp(115px,24vh,260px);width:6px;transform-origin:bottom;pointer-events:none;z-index:5;animation:fall .39s ease-out forwards;background:linear-gradient(transparent,#ffdf76 60%,white);box-shadow:2px 0 9px #ffb257}
+.starfall:after{content:"";position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);background:#fffac9;width:44px;height:48px;clip-path:polygon(50% 0,61% 36%,100% 50%,61% 64%,50% 100%,39% 64%,0 50%,39% 36%)}
+@keyframes fall{0%{transform:rotate(32deg) translateY(-82%);opacity:0}40%{transform:rotate(32deg);opacity:1}100%{transform:rotate(32deg) scaleY(.3);opacity:0}}
+/* 戦場の各キャラクターに情報をまとめる */
+#status,.vitals{background:linear-gradient(#222344f5,#0d1128f7);border:2px solid #8589b5;box-shadow:0 0 0 1px #0e0c24,0 3px 0 #0c0b20a8,inset 0 1px #ffffff28;border-radius:9px;text-shadow:0 1px 2px #070a19}
+#status{position:absolute;bottom:calc(100% + 8px);display:grid;gap:7px;width:min(208px,29vw);padding:9px 11px;border-color:#94bcf0}
+.stat{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:3px 5px;font:bold 15px/1 Arial,sans-serif}
+.stat canvas{width:17px}
+.stat strong{text-align:right;grid-column:3;grid-row:1;font-variant-numeric:tabular-nums}
+.stat small{font-size:.85em;color:#bdc9e7}
+.track{grid-column:1/4;grid-row:2;height:12px}
+#ap{gap:2px}
+.info{position:absolute;bottom:calc(100% + 9px);display:flex;align-items:center;flex-direction:column;gap:7px;width:min(178px,23vw);pointer-events:auto}
+.trio .info{width:min(168px,19.7vw)}
+.boss .info{width:min(240px,36vw)}
+.vitals{width:100%;padding:5px 7px 7px;display:grid;gap:3px;position:relative}
+.vitals strong{font-size:clamp(13px,1.45vw,17px);line-height:1.35;text-wrap:balance}
+.vitals i{border-radius:2px;overflow:hidden;background:#373454;box-shadow:0 0 0 1px #070a19;height:9px}
+.vitals i+i{height:6px}
+.chosen .vitals{border-color:#ffdf84;color:#ffe59a;background:linear-gradient(#47304a,#1b162d)}
+.chosen .vitals:after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#ffdf84;filter:drop-shadow(0 2px #361e34)}
+.stunned .stunBar{background:linear-gradient(#ffffb1,#ffbc1c)}
+.count{box-shadow:0 0 0 2px #30152a,inset 0 -4px #8f243b,0 2px 5px #120a29}
+@media(max-width:700px){
+ #status{width:min(32vw,170px);padding:6px;gap:5px}
+ .stat{font-size:clamp(11px,3.1vw,14px);gap:2px 3px}
+ .stat canvas{width:1em}
+ .track{height:9px;border-width:1px}
+ #ap{gap:1px}
+ .info{gap:6px}
+ .vitals{padding:4px 4px 5px;gap:2px;border-width:1.5px;border-radius:6px}
+ .vitals strong{font-size:clamp(10px,2.95vw,14px)}
+ .trio .vitals strong{font-size:clamp(10px,2.7vw,14px)}
+ .vitals i{height:7px}.vitals i+i{height:4px}
+ .chosen .vitals:after{border-width:6px}
+}
+@media(max-width:365px){
+ #status{padding:5px 4px}
+ .stat{font-size:11px;column-gap:2px}
+ .stat small{font-size:9px}
+}
+@media(max-height:740px) and (min-width:701px){
+ #status{gap:4px;padding:6px 9px;width:166px}
+ .stat{font-size:13px}.stat canvas{width:14px}.track{height:10px}
+ .vitals strong{font-size:13px}.vitals{padding:3px 6px 5px}
+ .count{font-size:20px;height:30px;line-height:26px;min-width:30px}
+}
+@media(min-width:701px){
+ #combo{top:3%;left:4%;font-size:clamp(17px,2.6vh,26px)}
+}
+@media(max-width:700px){
+ .trio .vitals{padding-inline:2px}
+ .trio .vitals strong{font-size:clamp(9px,2.8vw,14px);letter-spacing:-.035em}
+}
+/* 高さが限られる画面では頭上の表示用に空間を確保する */
+@media(min-width:701px) and (max-height:820px){
+ #combo{top:2%;font-size:clamp(15px,2.25vh,18px)}
+ #combo small{display:inline-block;margin-left:9px}
+ #rally{top:14px}
+ #round:has(+ #rally:not([hidden])){visibility:hidden}
+ #warning{top:calc(100% - var(--foot) + 5px);font-size:12px}
+}
+@media(min-width:701px) and (max-height:625px){
+ #combo{font-size:15px;top:1%}
+ #combo small{font-size:11px}
+ #rally{top:10px}
+}
 </style>
 </head>
 <body>
@@ -357,25 +530,40 @@ dialog.box::backdrop{background:#09091ed6}
 <header>
  <h1><canvas data-art="star"></canvas>星降りの騎士</h1>
  <div id="round"><i class="diamond"></i>ROUND <b><span id="wave">1</span><small> / <span id="total">25</span></small></b><i class="diamond"></i></div>
+ <div id="rally" hidden role="status">
+   <div id="rallyBox">パリィ応酬 <b id="rallyCount"></b><div id="spar"></div></div>
+   <div id="rallySide"></div>
+ </div>
  <button id="route" aria-label="マップを見る"></button>
  <nav><button id="book" aria-label="武器図鑑と装備"><canvas data-art="book"></canvas></button><button id="sound" aria-label="効果音" aria-pressed="true"><canvas data-art="sound"></canvas></button><button id="settings" aria-label="ガード調整"><canvas data-art="gear"></canvas></button></nav>
 </header>
 <section id="field" aria-label="戦場">
  <div id="combo"><b id="hits">0</b>HIT<small><strong id="damage">0</strong>ダメージ</small></div>
- <div id="hero"><canvas class="sprite" data-art="knight"></canvas></div>
- <div id="call"></div><div hidden id="warning">残りHPわずか　肉はAP＋2 ／ MIRACLEはHP＋20</div>
-</section>
-<section id="hud" aria-label="バトル操作">
+ <div id="hero">
+  <div class="sprite" id="stance">
+   <canvas id="bodyArt" data-art="sentinel"></canvas>
+   <div id="buckler" aria-hidden="true">
+    <canvas id="shieldArt" data-art="shield"></canvas>
+    <i id="pivot"></i><i id="sight"></i><i id="ring"></i>
+   </div>
+  </div>
  <div id="status" class="box">
   <div class="stat"><canvas data-art="heart"></canvas><b>HP</b><div class="track"><i id="hp"></i></div><strong><span id="health">220</span><small> / <span id="maxHP">220</span></small></strong></div>
   <div class="stat"><canvas data-art="bolt"></canvas><b>AP</b><div class="track" id="ap"></div><strong><span id="power">6</span><small> / 10</small></strong></div>
  </div>
- <section id="logBox" class="box"><h2>バトルログ</h2><div id="log" role="log" tabindex="0"></div></section>
- <button class="weapon"></button><button class="weapon"></button><button class="weapon"></button>
- <div id="actions">
- <button class="action" id="guard"><canvas id="guardArt" data-art="shield"></canvas>ガード<small>盾性能 30</small><i id="ring"></i></button>
- <button class="action" id="meat" aria-label="肉を食べる AP+2"><canvas data-art="meat"></canvas>肉<span>AP +2</span></button>
  </div>
+ <div id="call"></div><div hidden id="warning"></div>
+</section>
+<section id="hud" aria-label="バトル操作">
+ <div id="actions">
+   <button class="action" id="strike"><canvas id="blade"></canvas><span>攻撃<small id="price"></small></span></button>
+   <button class="action" id="meat"><canvas data-art="meat"></canvas><span>肉<small id="ration"></small></span></button>
+ </div>
+ <div id="bag" aria-label="アイテム欄">
+   <div id="weapons" aria-label="武器"></div>
+   <div id="supplies" aria-label="消費アイテム"></div>
+ </div>
+   <button class="action" hidden id="guard"><canvas id="guardArt" data-art="shield"></canvas><span><b>ガード</b><small id="guardCue"></small></span></button>
 </section>
 </main>
 <dialog id="atlas" aria-label="星環の迷宮のマップ" tabindex="-1">
@@ -398,33 +586,60 @@ dialog.box::backdrop{background:#09091ed6}
   </div>
  </div>
 </dialog>
-<dialog id="tuning" class="box"><form method="dialog">
-<h2>ガード調整</h2>
+<dialog id="tuning" class="box"><form method="dialog" novalidate>
+<h2>バトル調整</h2>
+<div id="tabs"><button type="button">ガード</button><button type="button">武器</button><button type="button">道具・倍率</button><button type="button">判定ログ</button></div>
+<section class="pane">
+
 <p class="hint" id="speedHint"></p>
 <label for="speed">攻撃モーション<output id="timeOut"></output></label><input type="range" id="speed" min="600" max="900" step="10">
 <label for="miracle">MIRACLE 判定幅<output id="mirOut"></output></label><input id="miracle" type="range" min="0" max="100" step="1">
 <label for="just">JUST 判定幅<output id="justOut"></output></label><input id="just" type="range" min="1" max="250" step="1">
-<button type="button" class="subtle" id="nativeSpeed" style="margin:0 auto 14px">敵ごとの速度に戻す</button>
+<button type="button" class="subtle" id="nativeSpeed">敵ごとの速度に戻す</button>
+<div class="rates">
+ <label for="enemyParry">敵パリィ率<output id="parryOut"></output></label>
+ <input id="enemyParry" type="range" min="0" max="100" step="1" aria-describedby="parryHint">
+ <p class="hint" id="parryHint"></p>
+ <button type="button" class="subtle" id="nativeParry">敵ごとのパリィ率に戻す</button>
+ <p class="hint">MIRACLEで自動反撃。成功時にAPが満タンなら全消費して必殺技。応酬中の5回目は必中です。</p>
+</div>
+</section>
+<section class="pane" hidden>
+ <p class="hint">武器ごとの基本値を設定します。拾った武器には固有の強化分が加わります。</p>
+ <div id="arsenal"></div>
+</section>
+<section class="pane" hidden>
+ <p class="hint">道具は各1個まで。初期数の変更は次のランから有効です。</p>
+ <div id="effects"></div>
+</section>
+<section class="pane" hidden>
+ <p class="hint">着弾より早い入力は −、遅い入力は ＋ で表示します。</p>
+ <div id="history"></div>
+</section>
 <button class="confirm">閉じる</button>
 </form></dialog>
 <dialog class="box" id="journey" tabindex="-1" aria-label="ラウンド間の選択"></dialog>
 <dialog class="box" id="catalog" aria-label="武器図鑑"></dialog>
-<dialog class="box" id="result"><canvas data-art="star"></canvas><h2></h2><p></p><div id="summary"></div><button class="subtle" id="records">武器図鑑</button><button id="retry" class="confirm">新しいランを始める</button></dialog>
+<dialog class="box" id="result"><canvas data-art="star"></canvas><h2></h2><p></p><div id="summary"></div><button class="subtle" id="lastLog">判定ログ</button><button class="subtle" id="records">武器図鑑</button><button id="retry" class="confirm">新しいランを始める</button></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const cards=[...document.querySelectorAll('.weapon')];
-// 第1段階の調整値。敵ごとの motion は 600〜900 ms。
 const RULE={hp:220,ap:6,maxAP:10,shield:30,normal:400,just:120,miracle:40,
   block:.5,perfect:.15,justAP:2,heal:20,meatAP:2,killAP:1,crit:1.8,stun:100,stunTurns:3};
 const STARTERS=[
- {slot:'メイン',name:'旅人の剣',art:'sword',atk:28,stun:12,crit:.1,skills:[
-   {name:'スマッシュ',ap:2,mul:1,hits:1},{name:'きりあげ',ap:3,mul:.7,hits:2,stun:8}]},
- {slot:'サブ',name:'双牙の短剣',art:'daggers',atk:20,stun:8,crit:.2,skills:[
-   {name:'れんげき',ap:2,mul:.45,hits:3},{name:'きゅうしょづき',ap:4,mul:1.5,hits:1,crit:.3}]},
- {slot:'レンタル',name:'重槌',art:'hammer',atk:42,stun:30,crit:.05,skills:[
-   {name:'たたきつけ',ap:5,mul:1.3,hits:1,stun:20},{name:'ためうち',ap:0,mul:.5,hits:1,gain:1}]}
+ {name:'短剣',art:'daggers',ap:2,atk:22,stun:10,crit:.20},
+ {name:'剣',art:'sword',ap:3,atk:36,stun:18,crit:.10},
+ {name:'斧',art:'axe',ap:4,atk:52,stun:30,crit:.08},
+ {name:'大槌',art:'hammer',ap:5,atk:70,stun:45,crit:.05}
 ];
+const GOODS=[
+ {name:'回復薬',art:'heal',value:60,initial:1,unit:'HP +'},
+ {name:'肉（大）',art:'feast',value:6,initial:1,unit:'AP +'},
+ {name:'閃光玉',art:'flash',value:70,initial:1,unit:'ピヨ +'},
+ {name:'力の薬',art:'boost',value:2,initial:1,unit:'火力 ×'}
+];
+const POWER={player:2,enemy:2,special:4};
+const effectText=i=>GOODS[i].unit+GOODS[i].value;
 const OPENING=[
  [{name:'若葉ゼリー',art:'lime',hp:90,atk:24,count:3,motion:700},
   {name:'雫ゼリー',art:'aqua',hp:90,atk:24,count:3,motion:700}],
@@ -436,36 +651,28 @@ const OPENING=[
 const RUN={floors:25,interval:3,supply:28,rest:110,bonusStep:2,perStep:3,maxBonus:12};
 const ZONES=['薄暮の森','瑠璃の渓谷','緋色の城壁','星影の玉座'];
 const VAULT='starfall.codex.v2';
-const TYPES=['剣','双剣','槌'];
+const TYPES=STARTERS.map(w=>w.name);
 const NAMES=[
- ['茜の月剣','翡翠の剣','宵凪の剣','白夜の剣','雷花の剣','黎明の剣'],
  ['火蛍の双刃','若草の双刃','潮の双刃','霧の双刃','影の双刃','暁の双刃'],
+ ['茜の月剣','翡翠の剣','宵凪の剣','白夜の剣','雷花の剣','黎明の剣'],
+ ['紅蓮の斧','樹海の斧','波砕きの斧','銀雪の斧','星紋の斧','暁天の斧'],
  ['熾火の槌','苔石の槌','深藍の槌','銀嶺の槌','星雲の槌','日輪の槌']
 ];
 const AURAS=[-28,103,170,208,248,14];
-const SKILLS=STARTERS.map((base,i)=>[...base.skills,...[
- [{name:'宵の一閃',ap:3,mul:1.48,hits:1,crit:.15},{name:'流星斬り',ap:4,mul:.56,hits:3},
-  {name:'風払い',ap:1,mul:.74,hits:1,stun:10},{name:'光の返し',ap:0,mul:.55,hits:1,gain:1}],
- [{name:'星くず舞',ap:4,mul:.46,hits:5},{name:'影縫い',ap:2,mul:.59,hits:2,stun:8},
-  {name:'風切り',ap:1,mul:.5,hits:2},{name:'螺旋突き',ap:3,mul:.9,hits:2,crit:.15}],
- [{name:'砕き星',ap:4,mul:1.2,hits:1,stun:18},{name:'双震',ap:4,mul:.54,hits:2},
-  {name:'火の粉',ap:1,mul:.58,hits:1},{name:'地鳴り',ap:3,mul:.94,hits:1,stun:12}]
-][i]]);
 const randInt=n=>Math.floor(Math.random()*n);
 function sample(list,count){
  const pool=list.slice(),out=[];
  while(out.length<count)out.push(pool.splice(randInt(pool.length),1)[0]);
  return out
 }
+// 拾得時に強化分だけを抽選し、調整中も各武器の個性を保つ。
 function rollWeapon(floor,type,rare=false){
  const base=STARTERS[type],variant=randInt(6);
- const scale=1+floor*.022+(rare ? .16 : 0);
- const skills=sample(SKILLS[type],Math.random()<(rare ? .60 : .36)?3:2);
- // 過度に重い組み合わせは、低コストの技を1つ入れて緩和する。
- if(skills.every(s=>s.ap>=3))skills[skills.length-1]=sample(SKILLS[type].filter(s=>s.ap<=2),1)[0];
+ const scale=1+floor*.022+(rare ? .16 : 0)+randInt(10)/100;
+ const extra=randInt(5)+(rare?3:0);
  return {type,art:base.art,name:NAMES[type][variant],hue:AURAS[variant],rare,
-   atk:Math.round(base.atk*(scale+randInt(10)/100)),
-   stun:base.stun+randInt(5)+(rare?3:0),crit:(Math.round(base.crit*100)+randInt(7)+(rare?5:0))/100,skills}
+   get ap(){return base.ap},get atk(){return Math.round(base.atk*scale)},
+   get stun(){return base.stun+extra},crit:(Math.round(base.crit*100)+randInt(7)+(rare?5:0))/100}
 }
 let canSave=true,known=new Set();
 try{
@@ -477,11 +684,14 @@ function record(w){
  if(known.has(w.name))return;
  known.add(w.name);
  try{localStorage.setItem(VAULT,JSON.stringify([...known]))}catch{canSave=false}
- log('図鑑に登録　'+w.name,sun)
 }
 const FOES=[
  ['若葉ゼリー','lime'],['雫ゼリー','aqua'],['紅角獣','beast'],['宵ゼリー','purple'],['月見フクロウ','owl']
 ];
+// 確率はパーセント指定。パリィとガードは1回の抽選で決める。
+const PARRY={limit:5,acceleration:.06,block:.5,
+  rate:{lime:3,aqua:4,purple:5,owl:6,beast:7},eliteBonus:3,final:26,
+  guard:{lime:8,aqua:9,purple:10,owl:9,beast:12,boss:13}};
 const KEEPERS=['黒冠の魔獣','月夜の番人','水晶の魔獣','霜角の主','緋翼の王','焔の番人','夜明けの獣','星喰いの王','天門の番人','蝕の大魔獣'];
 function encounter(floor,hard){
  const final=floor===RUN.floors,boss=final||floor%RUN.interval===0;
@@ -499,6 +709,8 @@ function encounter(floor,hard){
    }
  }
  return group.map((e,j)=>({...e,boss,hue:Math.floor((floor-1)/7)*65+(hard?285:0),
+   parryRate:final?PARRY.final:(boss?11+floor/3:PARRY.rate[e.art])+(hard?PARRY.eliteBonus:0),
+   guardRate:PARRY.guard[e.art],
    name:(hard?'烈・':'')+e.name,
    hp:Math.round(e.hp*(hard?1.16:1)),atk:Math.round(e.atk*(hard?1.2:1)),
    motion:hard?[650,780,610,850][(floor+j)%4]:e.motion}))
@@ -517,8 +729,8 @@ function generateMap(){
    const ys=kinds.length===1?[50]:kinds.length===2?[24+randInt(10),67+randInt(10)]:[15,50,85];
    const col=kinds.map((kind,row)=>{
      const node={id:nodes.length,step,zone,kind,fight,y:ys[row],next:[]};
-     if(kind==='elite')node.prize=rollWeapon(fight,randInt(3),true);
-     if(kind==='loot')node.offers=STARTERS.map((_,t)=>rollWeapon(fight,t));
+     if(kind==='elite')node.prize=rollWeapon(fight,randInt(STARTERS.length),true);
+     if(kind==='loot')node.offers=sample(STARTERS.map((_,t)=>t),3).map(t=>rollWeapon(fight,t));
      if(['battle','elite','boss'].includes(kind))node.group=encounter(fight,kind==='elite');
      nodes.push(node);return node
    });
@@ -561,16 +773,23 @@ function advance(node){
 }
 let loadout,run;
 function newRun(){
- loadout=STARTERS.map((w,type)=>({...w,type}));
+ loadout=STARTERS.slice();
  run={map:generateMap(),started:performance.now(),cleared:0,hard:0,turns:0,initial:known.size};
- return {maxHP:RULE.hp+bonus(),hp:RULE.hp+bonus(),ap:RULE.ap,index:loadout.map(()=>0)}
+ return {maxHP:RULE.hp+bonus(),hp:RULE.hp+bonus(),ap:RULE.ap,weapon:1,items:GOODS.map(g=>g.initial),boost:1}
 }
 function equip(w,slot){
- loadout[slot]={...w,slot:STARTERS[slot].slot};
- hero.index[slot]=0;record(w);
- log(STARTERS[slot].slot+'に'+w.name+'を装備',sun)
+ loadout[slot]=w;hero.weapon=slot;record(w)
 }
-const timing={motion:null,just:RULE.just,miracle:RULE.miracle};
+const timing={motion:null,just:RULE.just,miracle:RULE.miracle,parry:null};
+function parryRate(e){return timing.parry??e.parryRate}
+function scaledTime(base,depth){return Math.round(base*(1-PARRY.acceleration*depth))}
+function enemyDefense(e,wins){
+ if(e.stunned||wins>=PARRY.limit)return 'HIT';
+ const p=parryRate(e),roll=Math.random()*100;
+ if(roll<p)return 'PARRY';
+ // パリィ反撃を防げるのはパリィのみ。
+ return !wins&&roll<p+e.guardRate?'GUARD':'HIT'
+}
 function grade(dt,t){
  if(Math.abs(dt)<=t.miracle)return 'MIRACLE';
  if(Math.abs(dt)<=t.just)return 'JUST';
@@ -614,8 +833,35 @@ function outline(c,size=1){
  g.globalCompositeOperation='source-over'
 }
 function art(c,k){
- const dims={knight:[58,54],base:[54,12],heart:[16,16],bolt:[16,16],gear:[20,20],sound:[20,20],mute:[20,20],beast:[44,36],boss:[58,46],lime:[40,34],aqua:[40,34],purple:[40,34]};
+ const dims={sentinel:[58,54],knight:[58,54],base:[54,12],heart:[16,16],bolt:[16,16],gear:[20,20],sound:[20,20],mute:[20,20],beast:[44,36],boss:[58,46],lime:[40,34],aqua:[40,34],purple:[40,34]};
  const {g,r,p,line,oval,shine}=brush(c,...(dims[k]||[32,32]));
+ if(k==='axe'){
+   line(bronze,4,26,23,7,3);line(gold,4,26,22,8);
+   p(shade,7,8,15,3,21,6,27,3,26,10,29,15,25,24,22,19,16,13,10,10);
+   p(white,6,9,13,3,18,3,21,6,16,11,11,9);
+   p(silver,17,13,23,8,28,13,29,17,25,25,23,19);
+   p(steel,17,13,23,8,26,13,26,19,24,18);
+   p(gold,14,10,21,4,26,9,20,16);r(wine,18,8,5,5);r(rose,18,8,4,3);
+   r(gold,3,24,5,5);shine(10,6,3,white);shine(26,19,2,white)
+ }
+ if(k==='heal'||k==='boost'){
+   const life=k==='heal',a=life?'#cf244b':'#8037d1',b=life?'#ff7982':'#cf86ff';
+   r(bronze,12,3,8,6);r(gold,12,3,8,2);r(silver,10,7,12,3);r(steel,12,10,8,6);
+   oval(steel,16,20,10,9);oval(white,15,19,9,8);oval(a,16,21,8,7);r(b,9,15,14,4);
+   r(white,9,14,2,5);r(white,11,13,2,2);r(gold,11,10,10,2);
+   if(life){r(white,15,16,3,9);r(white,12,19,9,3)}
+   else p(sun,11,22,16,15,21,22,18,21,18,25,14,25,14,21);
+   shine(23,9,2)
+ }
+ if(k==='flash'){
+   oval(bronze,15,18,11,11);oval(gold,15,17,10,10);oval(sun,14,16,8,8);
+   oval('#fd882d',14,16,6,6);shine(14,16,5,white);r(gold,18,5,5,5);shine(25,5,3,white);
+   r(white,7,12,2,4);shine(5,23,2)
+ }
+ if(k==='feast'){
+   const bone=document.createElement('canvas');art(bone,'meat');g.drawImage(bone,0,0,25,25);g.drawImage(bone,7,7,25,25);
+   shine(8,6,3,sun);return
+ }
  if(k==='chest'){
    p(bronze,2,11,5,6,26,6,29,10,29,26,2,26);
    r(wine,3,10,25,14);r('#bd5331',4,8,23,6);r('#e6783a',4,9,23,2);
@@ -653,7 +899,7 @@ function art(c,k){
    p(gold,13,16,19,16,16,21);r(bronze,15,22,3);r(bronze,12,24,2);r(bronze,18,24,2);
    outline(c);return
  }
- if(k==='knight'){
+ if(k==='knight'||k==='sentinel'){
    // 風になびく飾り羽とマント
    p(wine,4,17,8,9,16,4,23,2,29,3,35,8,34,15,29,14,23,9,14,11);
    p(red,3,12,11,5,20,2,28,3,33,7,34,11,27,7,17,8,11,12,7,12,4,15,6,11);
@@ -670,12 +916,24 @@ function art(c,k){
    }
    p(shade,20,30,37,30,39,39,41,44,31,44,28,40,25,44,17,44);
    r(steel,26,31,10,9);r(silver,31,32,5,5);r(deep,22,39,15,3);r(gold,29,39,5,3);r(bronze,30,40,3);
-   // 剣
+   if(k==='sentinel'){
+     // 戦場では右前に盾を突き出し、後ろ手に剣を引く。
+     r(ink,33,33,13,8);r(steel,34,34,11,5);r(white,34,34,9,2);
+     r(deep,16,34,9,9);r(steel,17,34,8,5);r(silver,19,34,6,3);
+     p(ink,1,17,7,20,19,36,14,40,2,23);
+     p(steel,2,19,6,21,18,36,15,39,3,23);
+     p(white,2,19,6,21,17,35,15,36);line(silver,4,23,14,36);
+     line(bronze,11,40,20,32,2);line(gold,10,39,19,31,2);r(sun,10,39,2,2);r(sun,19,31,2,2);
+     line(bronze,16,37,22,44,2);r(gold,21,43,3,3);
+     r(ink,15,37,8,7);r(steel,16,38,6,5);r(silver,16,38,5,2);r(shade,17,42,5)
+   }else{
+   // マップの騎士
    p(ink,38,37,52,21,56,19,56,25,42,41);
    p(steel,39,37,53,22,55,21,55,25,42,40);
    p(white,39,37,55,21,54,24,41,38);line(silver,42,38,54,25);
    line(bronze,36,33,45,41,2);line(gold,36,32,46,41,2);r(sun,36,32,3,2);r(sun,45,40,2,2);
    r(ink,35,37,7,7);r(steel,36,38,5,4);r(silver,38,38,3,2);r(shade,37,41,4);
+   }
    // 兜
    p(shade,16,18,20,14,25,11,36,11,41,15,43,20,42,28,37,32,22,31,16,26);
    p(steel,17,18,21,14,27,11,36,11,41,15,42,20,30,28,21,27);
@@ -689,7 +947,8 @@ function art(c,k){
    p(white,12,15,23,20,24,23,17,21);p(silver,14,21,23,23,23,25,18,24);
    oval(bronze,23,25,3,3);oval(gold,23,24,2,2);r(sun,22,23,2,2);
    p(wine,19,28,28,31,38,31,35,36,23,35,18,32);p(red,19,28,28,31,38,31,32,34,22,33);r(rose,23,31,4);
-   // 紋章の盾
+   if(k==='sentinel'){outline(c);return}
+   // マップでは盾も一枚に描く
    p(ink,12,35,20,31,28,34,28,42,25,46,21,49,15,46,12,42);
    p(gold,13,35,20,32,27,35,27,42,21,48,15,44);
    p('#385bbb',15,36,20,34,25,36,25,42,21,46,16,43);
@@ -933,11 +1192,10 @@ function atmosphere(ms){
 let hero,enemies,round,selected,phase,attack,audio,sound=true;
 const sleep=ms=>new Promise(done=>setTimeout(done,ms));
 const signed=x=>(x>=0?'+':'')+x;
-const log=(message,color)=>{
- const row=document.createElement('div');row.textContent=message;
- if(color)row.style.color=color;
- $('log').append(row);$('log').scrollTop=$('log').scrollHeight
-};
+const historyRows=[];
+function recordGuard(e,counter,duration,verdict,delta,reward){
+ historyRows.unshift({round:round+1,name:e.name,counter,duration,verdict,delta,reward})
+}
 function tone(freq,duration=.11,end=freq,type='triangle',delay=0){
  if(!sound || !window.AudioContext)return;
  try{
@@ -999,14 +1257,10 @@ function statusLine(){
  return '<div class="carry">'+icon('heart')+'HP '+hero.hp+' / '+hero.maxHP+icon('bolt')+'AP '+hero.ap+' / '+RULE.maxAP+'</div>'
 }
 function weaponStats(w){
- return '攻撃 '+w.atk+'　ピヨ '+w.stun+'　会心 '+Math.round(w.crit*100)+'%'
+ return 'AP '+w.ap+'　火力 '+w.atk+'　ピヨ '+w.stun+'　会心 '+Math.round(w.crit*100)+'%'
 }
-function skillLine(s){
- return '<span><b>'+s.name+'</b> <em>AP'+s.ap+'</em>　×'+s.mul+'・'+s.hits+'撃'+(s.gain?'　AP+'+s.gain:'')+(s.stun?'　ピヨ+'+s.stun:'')+(s.crit?'　会心+'+Math.round(s.crit*100)+'%':'')+'</span>'
-}
-function weaponInfo(w,index=0){
- let list=w.skills.slice(index).concat(w.skills.slice(0,index));
- return '<div class="item">'+icon(w.art,w.hue)+'<div><strong>'+(w.rare?'★ ':'')+w.name+'</strong> <small>'+weaponStats(w)+'</small><div class="moves">'+list.map(skillLine).join('')+'</div></div></div>'
+function weaponInfo(w){
+ return '<div class="item">'+icon(w.art,w.hue)+'<div><strong>'+(w.rare?'★ ':'')+w.name+'</strong> <small>'+weaponStats(w)+'</small></div></div>'
 }
 const atlas=$('atlas'),pan=$('pan');
 let stride=100,marginX=80,viewZone=0;
@@ -1111,7 +1365,7 @@ $('mapBook').onclick=bookScreen;
 $('mapTune').onclick=()=>{$('settings').onclick()};
 new ResizeObserver(resizeAtlas).observe(pan);
 function mapStep(note){
- phase='map';run.pending=null;run.draft=null;
+ phase='map';run.pending=null;run.draft=null;run.swapWeapon=null;
  if(panel.open)panel.close();
  render();openMap(note)
 }
@@ -1125,7 +1379,7 @@ function chooseNode(node){
  if(!advance(node))return;
  if(node.kind==='heal'){
    const gain=Math.min(RUN.rest,hero.maxHP-hero.hp);hero.hp+=gain;
-   log('回復地点　HP +'+gain,'#9bf6b1');tone(780,.22,990);
+   tone(780,.22,990);
    mapStep('HP +'+gain+'　次の行き先を選択')
  }else if(node.kind==='loot'){
    atlas.close();run.draft=node.offers;draftScreen()
@@ -1139,13 +1393,12 @@ function acceptElite(){
  phase='map';
  if(!advance(node))return;
  run.pending=null;run.hard++;panel.close();
- log('強敵の道へ進んだ',rose);
  startWave(node.fight-1,node.group,true)
 }
 function checkpoint(){
  tone(494,.24);tone(740,.33,740,'triangle',.12);
  const gain=run.map.at.kind==='battle'?Math.min(hero.maxHP-hero.hp,RUN.supply):0;
- if(gain){hero.hp+=gain;log('通常戦闘に勝利　HP +'+gain,'#9bf6b1')}
+ hero.hp+=gain;
  mapStep('第'+run.cleared+'戦 突破'+(gain?'　HP +'+gain:''))
 }
 function draftScreen(){
@@ -1156,7 +1409,8 @@ function draftScreen(){
  $('pass').onclick=()=>mapStep('武器を見送った')
 }
 function swapScreen(w,hard){
- const cards=loadout.map((old,i)=>'<button class="choice current" data-slot="'+i+'"><span class="pickMark">'+old.slot+' ›</span>'+weaponInfo(old,hero.index[i])+'</button>').join('');
+ run.swapWeapon=w;
+ const cards=loadout.map((old,i)=>'<button class="choice current" data-slot="'+i+'"><span class="pickMark">' + (i===hero.weapon?'選択中':'枠 '+(i+1))+' ›</span>'+weaponInfo(old)+'</button>').join('');
  showPanel('swap',hard?'強敵の道　◆　上質な武器':'星の宝箱　◆　装備の交換',
    hard?'装備して強敵に挑む':'入れ替える武器を選ぶ',
    '<section class="found">'+weaponInfo(w)+'</section>'+
@@ -1164,7 +1418,7 @@ function swapScreen(w,hard){
    '<div class="rows">'+cards+'</div><div class="bottomRow"><button id="back" class="subtle">戻る</button>'+
    (hard?'<button id="noSwap" class="subtle">交換せず強敵に挑む</button>':'')+'</div>');
  panel.querySelectorAll('[data-slot]').forEach((b,i)=>b.onclick=()=>{
-   equip(w,i);drawCards();render();tone(830,.17,1260);
+   equip(w,i);drawBag();render();tone(830,.17,1260);
    if(hard)acceptElite();else mapStep(w.name+'を装備')
  });
  $('back').onclick=hard?()=>mapStep():draftScreen;
@@ -1175,7 +1429,7 @@ function bookScreen(){
    const found=known.has(n);
    return '<span class="'+(found?'':'locked')+'">'+icon(STARTERS[i].art,AURAS[j])+(found?n:'？？？')+'</span>'
  }).join('')+'</div></section>').join('');
- const equipList=phase!=='end'?'<section class="worn"><h3>装備中の武器</h3>'+loadout.map((w,i)=>weaponInfo(w,hero.index[i])).join('')+'</section>':'';
+ const equipList=phase!=='end'?'<section class="worn"><h3>装備中の武器</h3>'+loadout.map((w,i)=>weaponInfo(w)).join('')+'</section>':'';
  const book=$('catalog');
  book.innerHTML='<button id="bookX" aria-label="図鑑を閉じる">×</button><div class="eyebrow">星環の迷宮</div><h2>武器図鑑　'+known.size+' / '+NAMES.flat().length+'</h2>'+
  '<p class="perk">次の旅の最大HP　'+RULE.hp+' + '+bonus()+'</p>'+
@@ -1190,44 +1444,69 @@ function runSummary(win){
  $('result').querySelector('p').textContent=win?'星環の迷宮　全'+RUN.floors+'戦クリア！':'第'+(round+1)+'戦で力尽きた…';
  $('summary').innerHTML='<div class="score"><span>踏破</span><b>'+run.cleared+' / '+RUN.floors+' 戦</b><span>強敵の道</span><b>'+run.hard+' 回</b><span>行動数</span><b>'+run.turns+' 回</b><span>経過時間</span><b>'+Math.floor(elapsed/60)+'分'+elapsed%60+'秒</b><span>新たな登録</span><b>'+ (known.size-run.initial)+' 種</b></div>'+
  '<p class="hint">今回の武器は失われました。<br>次の旅の最大HP　'+(RULE.hp+bonus())+(!canSave?'<br>図鑑はこのページ内のみ有効です。':'')+'</p>';
- loadout=[];run.draft=null;run.pending=null;run.map=null
+ loadout=[];run.draft=null;run.pending=null;run.swapWeapon=null;run.map=null
 }
-function drawCards(){
- const price=s=>'<span class="cost"><small>AP</small>'+s.ap+'</span>';
- loadout.forEach((w,i)=>{
-   let s=w.skills[hero.index[i]],next=w.skills[(hero.index[i]+1)%w.skills.length],card=cards[i];
-   card.innerHTML='<span class="wtitle"><b>'+w.slot+'</b>'+w.name+'</span><span class="art"><canvas></canvas></span><span class="skill">'+s.name+price(s)+'</span><span class="next"><b>NEXT</b>'+next.name+price(next)+'</span>';
-   const canvas=card.querySelector('canvas');
-   art(canvas,w.art);
-   if(w.hue)canvas.style.filter='hue-rotate('+w.hue+'deg) drop-shadow(0 4px #0b0d2455)';
-   if(w.rare)card.querySelector('.wtitle b').textContent='★ '+w.slot;
-   card.title=w.name+'　攻撃 '+w.atk+'　ピヨ力 '+w.stun+'　会心 '+Math.round(w.crit*100)+'%\n'+s.name+'　×'+s.mul+' ／ '+s.hits+' HIT'+(s.gain?'　AP +'+s.gain:'')+(s.stun?'　ピヨ +'+s.stun:'')+(s.crit?'　会心 +'+Math.round(s.crit*100)+'%':'');
- })
+function drawBag(){
+ $('weapons').innerHTML=loadout.map((w,i)=>
+   '<button class="weapon" aria-label="'+w.name+' '+weaponStats(w)+'" title="'+weaponStats(w)+'">'+
+   '<b class="tag">AP '+w.ap+'</b><span class="art">'+icon(w.art,w.hue)+'</span><strong>'+(w.rare?'★':'')+w.name+'</strong>'+
+   '<span class="numbers"><span>火力 <b>'+w.atk+'</b></span><span>ピヨ <b>'+w.stun+'</b></span></span></button>').join('');
+ $('supplies').innerHTML=GOODS.map((g,i)=>'<button class="use" title="'+g.name+'　'+effectText(i)+' ／ 1ターン">'+icon(g.art)+
+  '<span>'+g.name+'<small>'+effectText(i)+'</small></span><b></b></button>').join('');
+ paintIcons($('bag'));
+ [...$('weapons').children].forEach((b,i)=>b.onclick=()=>{
+   if(phase!=='play')return;
+   hero.weapon=i;tone(510,.075,720);render()
+ });
+ [...$('supplies').children].forEach((b,i)=>b.onclick=()=>action('item',i));
+}
+function targetEnemy(){
+ return selected?.hp?selected:enemies.filter(e=>e.hp).sort((a,b)=>a.left-b.left)[0]
 }
 function render(){
+ if(!loadout.length)return;
+ const ready=phase==='play',busy=phase==='busy',w=loadout[hero.weapon],aim=targetEnemy();
  $('health').textContent=hero.hp;$('power').textContent=hero.ap;
  $('hp').style.width=hero.hp/hero.maxHP*100+'%';
  [...$('ap').children].forEach((x,i)=>x.classList.toggle('full',i<hero.ap));
- cards.forEach((card,i)=>{
-   let poor=loadout[i].skills[hero.index[i]].ap>hero.ap;
-   card.disabled=phase!=='play'||poor;card.classList.toggle('poor',poor)
+ [...$('weapons').children].forEach((b,i)=>{
+   b.disabled=!ready;b.setAttribute('aria-pressed',i===hero.weapon);
+   b.classList.toggle('poor',hero.ap<loadout[i].ap)
  });
- $('meat').disabled=phase!=='play';
- $('route').disabled=$('settings').disabled=$('book').disabled=phase!=='play';
+ [...$('supplies').children].forEach((b,i)=>{
+   b.disabled=!ready||!hero.items[i]||(i===2&&!!aim?.stunned);
+   b.classList.toggle('spent',!hero.items[i]);
+   b.lastElementChild.textContent='×'+hero.items[i]
+ });
+ $('hud').classList.toggle('guarding',busy);
+ $('meat').hidden=$('strike').hidden=busy;
+ $('guard').hidden=!busy;$('guard').disabled=!attack;
+ $('guardCue').textContent=attack?'盾の輪が重なったら押す':'攻撃に備えよう';
+ $('meat').disabled=!ready;
+ $('strike').classList.toggle('powered',hero.boost>1);
+ $('strike').disabled=!ready||hero.ap<w.ap;
+ $('price').textContent=(hero.ap<w.ap?'AP不足 ':'AP ')+w.ap+(hero.boost>1?'　×'+hero.boost:'');
+ $('ration').textContent='AP +'+RULE.meatAP;
+ if($('blade').dataset.key!==w.art+w.hue){
+   art($('blade'),w.art);$('blade').style.filter='hue-rotate('+(w.hue||0)+'deg)';$('blade').dataset.key=w.art+w.hue
+ }
+ $('route').disabled=$('settings').disabled=$('book').disabled=!ready;
  $('status').classList.toggle('low',hero.hp<=60);
- $('warning').hidden=hero.hp>60||phase!=='play';
- $('guard').disabled=!attack;
+ $('warning').hidden=!ready||(hero.hp>60&&hero.ap<RULE.maxAP&&hero.boost===1);
+ $('warning').textContent=hero.ap===RULE.maxAP?'AP満タン　MIRACLEで必殺技！':hero.boost>1?'次の攻撃　火力 ×'+hero.boost:'残りHPわずか　MIRACLEでHP＋'+RULE.heal;
  for(const e of enemies){
-   let {el}=e;
-   el.disabled=phase!=='play'||!e.hp;
-   el.classList.toggle('chosen',selected===e);
-   el.setAttribute('aria-pressed',selected===e);
-   let label=e.name+'　HP '+e.hp+'/'+e.max+'　ピヨ '+e.meter+'/'+RULE.stun;
-   el.title=label;el.setAttribute('aria-label',label+(e.stunned?'　ピヨり 残り'+e.stunned+'ターン':'　カウント '+e.left));
+   const el=e.el,chosen=aim===e,pct=e.meter/RULE.stun*100+'%';
+   el.disabled=!ready||!e.hp;
+   el.classList.toggle('chosen',chosen);
+   el.setAttribute('aria-pressed',chosen);
+   const stun=e.stunned?'ピヨり中':e.meter>=RULE.stun*.75?'ピヨり間近':e.meter?'ピヨり蓄積中':'ピヨりなし';
+   const label=e.name+'　'+stun+'　パリィ '+parryRate(e)+'%'+(e.stunned?'':'　カウント '+e.left);
+   el.title=label;el.setAttribute('aria-label',label);
+   el.classList.toggle('stunned',!!e.stunned);
    const count=el.querySelector('.count');count.classList.toggle('stun',!!e.stunned);
-   count.textContent=e.stunned?'★ '+e.stunned:attack?.enemy===e?'!!':e.left;
+   count.textContent=e.stunned?'★'.repeat(e.stunned):attack?.enemy===e?'!!':e.left;
    el.querySelector('.life').style.width=e.hp/e.max*100+'%';
-   el.querySelector('.stunBar').style.width=e.meter/RULE.stun*100+'%'
+   el.querySelector('.stunBar').style.width=pct
  }
 }
 function startWave(i,group=encounter(i+1,false),hard=false){
@@ -1241,7 +1520,8 @@ function startWave(i,group=encounter(i+1,false),hard=false){
    const el=document.createElement('button');
    el.className='enemy'+(d.boss?' boss':arr.length===3?' trio':'');
    el.style.left=({1:[70],2:[57,82],3:[45,66,87]})[arr.length][j]+'%';
-   el.innerHTML='<canvas class="plinth"></canvas><canvas class="sprite"></canvas><div class="info"><div class="count"></div><div class="vitals"><i><em class="life"></em></i><i><em class="stunBar"></em></i></div></div>';
+   el.innerHTML='<canvas class="plinth"></canvas><canvas class="sprite"></canvas><div class="info"><div class="count"></div><div class="vitals"><strong></strong><i aria-label="HP"><em class="life"></em></i><i aria-label="ピヨり"><em class="stunBar"></em></i></div></div>';
+   el.querySelector('.vitals strong').textContent=d.name;
    const sprite=el.querySelector('.sprite');
    art(el.firstElementChild,'base');art(sprite,d.art);
    if(d.hue){
@@ -1254,21 +1534,19 @@ function startWave(i,group=encounter(i+1,false),hard=false){
    el.onclick=()=>{if(phase==='play'){selected=selected===e?null:e;tone(610,.08,900);render()}};
    $('field').append(el);return e
  });
- log('第'+(i+1)+'戦　'+enemies.map(e=>e.name).join('・'));
- if(i===0)log('敵をタップで選択 → 武器で攻撃');
+ combo(0,0);
  phase='play';render()
 }
 function reset(){
- $('log').replaceChildren();$('call').textContent='';
+ historyRows.length=0;$('call').textContent='';
  hero=newRun();$('maxHP').textContent=hero.maxHP;$('total').textContent=RUN.floors;
  document.querySelectorAll('.enemy').forEach(el=>el.remove());
  enemies=[];round=0;selected=null;
- combo(0,0);drawCards();mapStep()
+ combo(0,0);drawBag();mapStep()
 }
 async function finish(win){
  phase='end';render();
  const title=win?'VICTORY':'DEFEAT';
- log(win?'すべての敵を倒した！':'騎士は力尽きた…');
  [0,1,2,3].forEach(i=>tone((win?[392,494,587,784]:[392,349,311,196])[i],.45,undefined,'triangle',i*.13));
  await sleep(550);
  $('result').querySelector('h2').textContent=title;
@@ -1277,81 +1555,140 @@ async function finish(win){
 }
 $('result').oncancel=ev=>ev.preventDefault();
 $('retry').onclick=()=>{$('result').close();reset()};
-function hitEnemy(e,w,s){
- const critical=e.stunned>0||Math.random()<w.crit+(s.crit||0);
- const damage=Math.round(w.atk*s.mul*(critical?RULE.crit:1));
- e.hp=Math.max(0,e.hp-damage);
- if(!e.stunned){
-   e.meter=Math.min(RULE.stun,e.meter+w.stun+(s.stun||0));
-   if(e.meter===RULE.stun&&e.hp){
-     e.stunned=RULE.stunTurns;log(e.name+' がピヨった！　全攻撃が会心',sun);
-     tone(910,.17,1660,'triangle',.08)
-   }
+function addStun(e,points){
+ if(e.stunned||!e.hp)return;
+ e.meter=Math.min(RULE.stun,e.meter+points);
+ if(e.meter===RULE.stun){
+   e.stunned=RULE.stunTurns;tone(910,.17,1660,'triangle',.08)
  }
- return {damage,critical}
 }
-async function useWeapon(i){
- const w=loadout[i],s=w.skills[hero.index[i]];
- const e=selected||enemies.filter(e=>e.hp).sort((a,b)=>a.left-b.left)[0];
- hero.ap-=s.ap;addAP(s.gain||0);
- hero.index[i]=(hero.index[i]+1)%w.skills.length;drawCards();render();
- const knight=$('hero').firstElementChild;
+function showRally(wins,enemy,special=false){
+ const banner=$('rally');
+ banner.hidden=false;
+ banner.classList.toggle('hostile',enemy);
+ banner.classList.toggle('finisher',special);
+ // 数字と点灯した目盛りは騎士のパリィ成功数。
+ $('rallyCount').textContent='×'+wins;
+ $('rallySide').textContent=enemy?'敵の反撃　ガード！':
+   (special?'必殺・星降ろし': '騎士の反撃')+(wins===PARRY.limit?'　必中！':special?'　全AP消費':'　AP 0');
+ $('spar').innerHTML=Array.from({length:PARRY.limit},(_,i)=>'<i class="'+(i<wins?'lit':'')+'"></i>').join('');
+ $('rallyBox').animate([{scale:.85,filter:'brightness(2)'},{scale:1.08,offset:.35},{scale:1}],225);
+ tone(650+wins*110,.22,900+wins*105)
+}
+function deflect(e,parried){
+ const color=parried?rose:'#98edff';
+ e.el.style.setProperty('--spark',color);
+ e.el.classList.add('deflect');
+ burst(e.sprite,color);
+ tone(parried?1040:740,.19,parried?1520:470);
+ e.sprite.animate([{filter:'brightness(2.6)'},{filter:'brightness(1)'}],200)
+}
+// 反撃にも選択中の武器を使う。通常の攻撃、反撃、必殺技とも1回だけ判定。
+async function playerStrike(e,wins,special){
+ const knight=$('hero').firstElementChild,w=loadout[hero.weapon];
  const dx=e.el.offsetLeft-$('hero').offsetLeft-$('hero').offsetWidth*.65;
- let total=0,hits=0,hasCrit=false;
- tone(245,.17,540);
- knight.animate([{translate:'0'},{translate:dx+'px -6px'}],{duration:165,easing:'ease-in',fill:'forwards',id:'step'});
- await sleep(165);
- for(let j=0;j<s.hits;j++){
-   const {damage,critical}=hitEnemy(e,w,s);
-   total+=damage;hits++;hasCrit||=critical;combo(hits,total);render();
-   pop(e.el,damage,critical?sun:white,critical?'会心':'');burst(e.sprite,critical?gold:silver);
-   tone(critical?570:270,.15,70,'square');
-   e.sprite.animate([{translate:'9px -4px',filter:'brightness(5)'},{translate:'-4px 0',filter:'brightness(1.5)'},{translate:'0'}],165);
-   if(!e.hp)break;
-   if(j<s.hits-1)await sleep(205)
+ const duration=scaledTime(165,wins);
+ const scale=(special?POWER.special:wins?POWER.player:1)*hero.boost;
+ hero.boost=1;
+ if(special){
+   const star=document.createElement('i');
+   star.className='starfall';e.el.append(star);
+   star.onanimationend=()=>star.remove();
+   burst($('pivot'),sun);tone(720,.32,1820);
+   $('field').animate([{filter:'brightness(1)'},{filter:'brightness(1.85)'},{filter:'brightness(1)'}],360)
  }
- log(s.name+'　'+hits+' HIT　'+total+' ダメージ'+(hasCrit?'（会心）':'')+(s.gain?'　AP +'+s.gain:''));
- knight.getAnimations().find(a=>a.id==='step')?.cancel();
- knight.animate([{translate:dx+'px -6px'},{translate:'0'}],{duration:230,easing:'ease-out'});
+ tone(245,duration/1000,540+wins*65);
+ const lunge=knight.animate([{translate:'0'},{translate:dx+'px -6px'}],{duration,easing:'ease-in',fill:'forwards'});
+ await sleep(duration);
+ const defense=enemyDefense(e,wins),parried=defense==='PARRY',blocked=defense==='GUARD';
+ if(parried||blocked)deflect(e,parried);
+ if(parried){
+   combo(0,0);pop(e.el,'PARRY',rose,special?'必殺技を弾いた！':'反撃！');
+   showRally(wins,true)
+ }else{
+   const critical=e.stunned>0||Math.random()<w.crit;
+   const damage=Math.round(w.atk*scale*(critical?RULE.crit:1)*(blocked?PARRY.block:1));
+   e.hp=Math.max(0,e.hp-damage);addStun(e,w.stun);
+   combo(1,damage);
+   const mark=blocked?'GUARD':special?'星降ろし':wins?'反撃':critical?'会心':'';
+   pop(e.el,damage,blocked?'#98edff':critical||wins?sun:white,mark);
+   burst(e.sprite,critical||wins?gold:silver);
+   tone(critical||wins?570:270,.15,70,'square');
+   e.sprite.animate([{translate:'9px -4px',filter:'brightness(5)'},{translate:'-4px 0',filter:'brightness(1.5)'},{translate:'0'}],165)
+ }
+ lunge.cancel();
+ const retreat=scaledTime(230,wins);
+ knight.animate([{translate:dx+'px -6px'},{translate:'0'}],{duration:retreat,easing:'ease-out'});
  if(!e.hp){
    addAP(RULE.killAP);if(selected===e)selected=null;
-   log(e.name+' を倒した！　AP +'+RULE.killAP,gold);
-   e.el.animate([{opacity:1},{opacity:0,translate:'0 -18px'}],{duration:270,fill:'forwards'});
-   render()
+   e.el.animate([{opacity:1},{opacity:0,translate:'0 -18px'}],{duration:270,fill:'forwards'})
  }
- await sleep(330);
+ render();
+ await sleep(parried?retreat+40:Math.max(290,scaledTime(390,wins)));
+ e.el.classList.remove('deflect');
  if(!e.hp)e.el.hidden=true;
+ return parried
 }
-async function action(i){
- if(phase!=='play'||(i!==null&&cards[i].disabled))return;
+// 応酬ごとに騎士のパリィ成功だけを数える。5回目は防御不能で必ず終了。
+async function exchange(e,enemyFirst){
+ let wins=0;
+ try{
+   if(!enemyFirst&&!(await playerStrike(e,0,false)))return;
+   while(wins<PARRY.limit&&hero.hp&&e.hp){
+     const reply=await enemyStrike(e,wins, !enemyFirst||wins>0);
+     if(!reply)return;
+     wins++;
+     if(!(await playerStrike(e,wins,reply.special)))return
+   }
+ }finally{$('rally').hidden=true}
+}
+async function action(kind,i){
+ if(phase!=='play')return;
+ const e=targetEnemy(),w=loadout[hero.weapon];
+ if(!e||!['attack','meat','item'].includes(kind))return;
+ if(kind==='attack'&&hero.ap<w.ap)return;
+ if(kind==='item'&&(!hero.items[i]||(i===2&&e.stunned)))return;
  phase='busy';run.turns++;const frozen=enemies.filter(e=>e.stunned);
- if(i===null){
-   addAP(RULE.meatAP);render();tone(430,.14,740);
-   pop($('hero'),'AP +'+RULE.meatAP,rose);log('肉を食べた　AP +'+RULE.meatAP);await sleep(330)
- }else await useWeapon(i);
- const living=enemies.filter(e=>e.hp);
- if(!living.length){
+ if(kind==='attack'){
+   hero.ap-=w.ap;render();await exchange(e,false)
+ }else{
+   const meat=kind==='meat',target=!meat&&i===2?e.el:$('hero');
+   let text='AP +'+RULE.meatAP;
+   if(meat)addAP(RULE.meatAP);
+   else{
+     hero.items[i]--;
+     const value=GOODS[i].value;text=i===2?'閃光玉':effectText(i);
+     if(i===0)hero.hp=Math.min(hero.maxHP,hero.hp+value);
+     if(i===1)addAP(value);
+     if(i===2)addStun(e,value);
+     if(i===3)hero.boost=value
+   }
+   render();tone(430,.16,740);pop(target,text,meat?rose:sun);burst(target,sun);await sleep(480)
+ }
+ if(!hero.hp)return finish(false);
+ const queue=[];
+ for(const enemy of enemies){
+   if(!enemy.hp)continue;
+   if(enemy.stunned){
+     if(frozen.includes(enemy)&&--enemy.stunned===0)enemy.meter=0
+   }else if(--enemy.left===0)queue.push(enemy)
+ }
+ render();
+ if(queue.length)await sleep(260);
+ for(const enemy of queue){
+   if(!enemy.hp||enemy.stunned)continue;
+   await exchange(enemy,true);
+   if(!hero.hp)return finish(false)
+ }
+ if(!enemies.some(x=>x.hp)){
    run.cleared=round+1;
    if(run.cleared===RUN.floors)return finish(true);
    checkpoint();return
  }
- const queue=[];
- for(const e of living){
-   if(e.stunned){
-     // 発生時の行動は含めず、その後の3行動で解除
-     if(frozen.includes(e)&&--e.stunned===0)e.meter=0
-   }else if(--e.left===0)queue.push(e)
- }
- render();
- if(queue.length)await sleep(260);
- for(let e of queue){
-   await enemyStrike(e);
-   if(!hero.hp)return finish(false)
- }
  phase='play';render()
 }
-cards.forEach((c,i)=>c.onclick=()=>action(i));
-$('meat').onclick=()=>action(null);
+$('strike').onclick=()=>action('attack');
+$('meat').onclick=()=>action('meat');
 // 1攻撃に対し最初の入力だけを採用。描画フレームと独立した単調時計で記録。
 function guard(event){
  if(!attack||attack.dt!==null||event.repeat||event.button>0)return;
@@ -1360,28 +1697,35 @@ function guard(event){
  if(now<attack.start)return;
  attack.dt=Math.round(now-attack.impact);
  $('guard').classList.add('pressed');tone(470,.08,660);
- $('hero').firstElementChild.animate([{filter:'brightness(1.9) drop-shadow(0 0 10px cyan)'},{filter:'brightness(1)'}],300)
+ $('shieldArt').animate([{filter:'brightness(1.9) drop-shadow(0 0 10px cyan)'},{filter:'brightness(1)'}],300)
 }
 $('guard').onpointerdown=guard;
 $('guard').onclick=e=>{if(!e.detail)guard(e)};
 document.addEventListener('keydown',e=>{
  if(attack&&e.code==='Space'){e.preventDefault();guard(e)}
 });
-function defend(e,verdict){
- const multiplier={MIRACLE:0,JUST:RULE.perfect,GUARD:RULE.block,MISS:1}[verdict];
+function defend(e,verdict,counter,special){
+ // 防御できた場合の被ダメージは従来どおり。反撃での失敗だけ倍率を適用。
+ const multiplier={MIRACLE:0,JUST:RULE.perfect,GUARD:RULE.block,MISS:counter?POWER.enemy:1}[verdict];
  const loss=Math.round(e.atk*multiplier);
  hero.hp=Math.max(0,hero.hp-loss);
- if(verdict==='MIRACLE'){hero.hp=Math.min(hero.maxHP,hero.hp+RULE.heal);hero.ap=RULE.maxAP}
+ if(verdict==='MIRACLE'){
+   hero.hp=Math.min(hero.maxHP,hero.hp+RULE.heal);
+   hero.ap=special?0:RULE.maxAP
+ }
  if(verdict==='JUST')addAP(RULE.justAP);
  return loss
 }
-async function enemyStrike(e){
+async function enemyStrike(e,wins,counter){
+ const depth=counter?wins+1:0;
  const b=$('guard'),ring=$('ring'),knight=$('hero');
- const duration=timing.motion??e.motion,dx=knight.offsetLeft-e.el.offsetLeft+knight.offsetWidth*.56;
- log(e.name+' の攻撃！ 輪が重なったらガード',sun);
+ const duration=scaledTime(timing.motion??e.motion,depth);
+ // 敵の先端が盾に触れる地点。照準は騎士の手元に固定する。
+ const pivot=$('pivot'),shield=$('buckler'),foe=e.sprite.getBoundingClientRect();
+ const dx=pivot.getBoundingClientRect().left+shield.offsetWidth*.25-foe.left-foe.width*.12;
  const start=performance.now();
- attack={enemy:e,start,impact:start+duration,dt:null};
- b.classList.add('ready');render();
+ attack={enemy:e,start,impact:start+duration,dt:null,depth};
+ knight.classList.add('aiming');b.classList.add('ready');render();
  e.el.style.zIndex=3;
  e.el.querySelector('.count').animate([{scale:1.6},{scale:1}],280);
  const transform=x=>{e.sprite.style.translate=x};
@@ -1393,10 +1737,10 @@ async function enemyStrike(e){
      const dash=Math.pow(Math.max(0,(t-.46)/.54),2),wind=Math.sin(t*Math.PI);
      transform((dx*dash+wind*14)+'px '+(-Math.sin(dash*Math.PI)*20)+'px');
      e.sprite.style.filter='brightness('+(1+wind*.75)+')';
-     ring.style.transform='translate(-50%,-50%) scale('+(1+(1-t)*1.15)+')';
+     ring.style.transform='translate(-50%,-50%) scale('+(1+(1-t)*.7)+')';
      if(t>=1&&!landed){
-       landed=true;burst(knight,gold);tone(145,.13,44,'square');
-       b.animate([{background:'#fffbd3'},{background:'#328add'}],125)
+       landed=true;burst(pivot,gold);tone(145,.13,44,'square');
+       $('shieldArt').animate([{filter:'brightness(2.5)'},{filter:'brightness(1)'}],125)
      }
      // 着弾後のJUST、失敗入力も拾う。猶予中も判定境界は変えない。
      if(elapsed>=duration+(attack.dt===null?timing.just+65:0))done();
@@ -1405,22 +1749,44 @@ async function enemyStrike(e){
    frame()
  });
  const dt=attack.dt,verdict=dt===null?'MISS':grade(dt,timing);
- attack=null;b.classList.remove('ready','pressed');
- const loss=defend(e,verdict),color={MIRACLE:sun,JUST:'#8cffff',GUARD:silver,MISS:rose}[verdict];
- const reward=verdict==='MIRACLE'?'HP +'+RULE.heal+'　AP全回復':'HP −'+loss+(verdict==='JUST'?'　AP +'+RULE.justAP:'');
+ attack=null;knight.classList.remove('aiming');b.classList.remove('ready','pressed');
+ const riposte=verdict==='MIRACLE',special=riposte&&hero.ap===RULE.maxAP;
+ const loss=defend(e,verdict,counter,special),color={MIRACLE:sun,JUST:'#8cffff',GUARD:silver,MISS:rose}[verdict];
+ const reward=riposte?'HP +'+RULE.heal+(special?'　必殺・全AP消費':'　AP全回復'):'HP −'+loss+(verdict==='JUST'?'　AP +'+RULE.justAP:'');
  const delta=dt===null?'入力なし':signed(dt)+'ms';
- log(verdict+' '+delta+'　'+reward,color);
- pop(knight,verdict,color,reward);
- if(verdict==='MIRACLE'||verdict==='JUST'){
+ recordGuard(e,counter,duration,verdict,delta,reward);
+ pop(pivot,verdict,color,delta+'　'+reward);
+ if(riposte||verdict==='JUST'){
    tone(784,.28);tone(1175,.3,1175,'triangle',.08);
-   if(verdict==='MIRACLE')tone(1568,.5,1568,'triangle',.17)
+   if(riposte)tone(1568,.5,1568,'triangle',.17)
  }else tone(190,.17,75);
- knight.animate([{translate:'0'},{translate:'-10px 0',filter:'brightness(1.9)'},{translate:'4px 0'},{translate:'0'}],230);
+ if(riposte){
+   // 判定後の光も、着弾点と同じ盾の星から広がる。
+   const shine=document.createElement('i');
+   shine.className='parryLight';shield.append(shine);
+   shine.onanimationend=()=>shine.remove();
+   showRally(wins+1,false,special)
+ }
+ const retreat=scaledTime(riposte?190:290,depth);
+ if(!riposte)knight.animate(
+   [{translate:'0'},{translate:'-10px 0',filter:'brightness(1.9)'},{translate:'4px 0'},{translate:'0'}],Math.min(retreat,230));
  transform('');e.sprite.style.filter='';
- e.sprite.animate([{translate:dx+'px 0'},{translate:'0'}],{duration:290,easing:'ease-out'});
- e.left=e.count;render();await sleep(590);e.el.style.zIndex=''
+ e.sprite.animate([{translate:dx+'px 0'},{translate:'0'}],{duration:retreat,easing:'ease-out'});
+ if(depth===0)e.left=e.count;
+ render();await sleep(riposte?retreat:scaledTime(590,depth));e.el.style.zIndex='';
+ return riposte?{special}:null
+}
+function showParry(){
+ const live=enemies.filter(e=>e.hp);
+ const rate=timing.parry;
+ $('enemyParry').value=rate??live[0]?.parryRate??PARRY.rate.lime;
+ $('parryOut').textContent=rate===null?'敵ごと':rate+'%';
+ $('parryHint').textContent=rate!==null?'全ての敵に共通の確率を適用中':
+   live.length?live.map(e=>e.name+' '+e.parryRate+'%').join(' ／ '):'通常の敵 3〜7% ・ 中ボス 12〜19% ・ 最終ボス 26%';
+ $('nativeParry').disabled=rate===null
 }
 function showTiming(){
+ showParry();
  $('speed').value=timing.motion??enemies.find(e=>e.hp)?.motion??700;
  $('speedHint').textContent=timing.motion===null?'敵ごとの速度を使用中（通常700ms、強敵610〜850ms）':'全ての敵に共通の速度を使用中';
  $('miracle').value=timing.miracle;$('just').value=timing.just;
@@ -1428,13 +1794,74 @@ function showTiming(){
  $('mirOut').textContent='±'+timing.miracle+' ms';
  $('justOut').textContent='±'+timing.just+' ms'
 }
+$('enemyParry').oninput=e=>{timing.parry=+e.target.value;showParry();render()};
+$('nativeParry').onclick=()=>{timing.parry=null;showParry();render()};
 $('nativeSpeed').onclick=()=>{timing.motion=null;showTiming()};
-$('settings').onclick=()=>{showTiming();$('tuning').showModal()};
+// 調整した基本値はランの再開時もこのページを開いている間は保持。
+const fields=[];
+function numberField(obj,key,label,min,max,step=1){
+ const id='n'+fields.length;
+ fields.push({id,obj,key,min,max,step,original:obj[key]});
+ return '<input id="'+id+'" type="number" aria-label="'+label+'" min="'+min+'" max="'+max+'" step="'+step+'" inputmode="'+(step===1?'numeric':'decimal')+'">'
+}
+function gridRow(...parts){return '<div class="editRow">'+parts.map(p=>'<span>'+p+'</span>').join('')+'</div>'}
+$('arsenal').innerHTML=gridRow('武器','AP','火力','ピヨ')+STARTERS.map(w=>gridRow(icon(w.art)+w.name,
+ numberField(w,'ap',w.name+' 消費AP',0,10),numberField(w,'atk',w.name+' 火力',1,999),
+ numberField(w,'stun',w.name+' ピヨり値',0,100))).join('');
+$('effects').innerHTML=gridRow('道具','効果','初期数')+GOODS.map((g,i)=>gridRow(icon(g.art)+g.name,g.unit+numberField(g,'value',g.name+' 効果',i===3?1.1:1,[500,10,100,10][i],i===3 ? .1 : 1),
+ numberField(g,'initial',g.name+' 初期数',0,1))).join('')+
+ gridRow('肉（通常）','AP +'+numberField(RULE,'meatAP','肉のAP回復量',1,10),'∞')+
+ gridRow('騎士の反撃','×'+numberField(POWER,'player','騎士の反撃倍率',1,10,.1),'')+
+ gridRow('敵の反撃','×'+numberField(POWER,'enemy','敵の反撃倍率',1,10,.1),'')+
+ gridRow('必殺技','×'+numberField(POWER,'special','必殺技倍率',1,20,.1),'');
+for(const section of [$('arsenal'),$('effects')]){
+ paintIcons(section);
+ const restore=document.createElement('button');
+ restore.className='subtle';restore.type='button';restore.textContent='このページの初期値に戻す';
+ restore.onclick=()=>{
+   for(const f of fields)if(section.contains($(f.id)))$(f.id).value=f.obj[f.key]=f.original;
+   refreshBalance()
+ };
+ section.append(restore)
+}
+function refreshBalance(){
+ if(phase==='end')return;
+ drawBag();render()
+}
+for(const {id,obj,key,min,max,step} of fields){
+ const input=$(id);input.value=obj[key];
+ input.onchange=()=>{
+   const n=input.valueAsNumber;
+   if(Number.isFinite(n))obj[key]=Math.max(min,Math.min(max,+(Math.round(n/step)*step).toFixed(1)));
+   input.value=obj[key];refreshBalance()
+ }
+}
+const panes=[...document.querySelectorAll('.pane')];
+function tunePage(i){
+ panes.forEach((p,j)=>{
+   p.hidden=i!==j;$('tabs').children[j].setAttribute('aria-pressed',i===j)
+ });
+ if(i===3){
+   $('history').innerHTML=historyRows.map(h=>'<div><small>第'+h.round+'戦　'+h.name+(h.counter?'・反撃':'・攻撃')+'　'+h.duration+'ms</small><strong class="'+h.verdict+'">'+h.verdict+' '+h.delta+'</strong><span>'+h.reward+'</span></div>').join('')||'<p class="hint">ガード判定後に、このランの履歴が残ります。</p>'
+ }
+ $('tuning').scrollTop=0
+}
+[...$('tabs').children].forEach((b,i)=>b.onclick=()=>tunePage(i));
+function openTuning(i){
+ showTiming();tunePage(i);$('tuning').showModal();$('tabs').children[i].focus({preventScroll:true})
+}
+$('settings').onclick=()=>openTuning(0);
+$('lastLog').onclick=()=>openTuning(3);
+$('tuning').onclose=()=>{
+ if(phase==='draft')draftScreen();
+ if(phase==='swap')swapScreen(run.swapWeapon,!!run.pending)
+};
+
 $('speed').oninput=e=>{timing.motion=+e.target.value;showTiming()};
 $('miracle').oninput=e=>{timing.miracle=+e.target.value;timing.just=Math.max(timing.just,timing.miracle+1);showTiming()};
 $('just').oninput=e=>{timing.just=+e.target.value;timing.miracle=Math.min(timing.miracle,timing.just-1);showTiming()};
 $('ap').innerHTML='<i></i>'.repeat(RULE.maxAP);
-reset();landscape();bob($('hero').firstElementChild,1470);requestAnimationFrame(atmosphere);
+reset();landscape();bob($('bodyArt'),1470);requestAnimationFrame(atmosphere);
 new ResizeObserver(landscape).observe($('game'));
 </script>
 </body>
