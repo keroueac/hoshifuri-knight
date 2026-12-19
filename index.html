@@ -313,6 +313,31 @@ dialog.box::backdrop{background:#09091ed6}
 #spar i.lit{background:#fff28e;box-shadow:0 0 4px #ffbd4c}
 #field .deflect:after{content:"";position:absolute;pointer-events:none;left:-5%;top:10%;width:48%;height:78%;border-left:5px solid var(--spark);border-radius:50%;box-shadow:inset 10px 1px 12px -5px var(--spark);animation:arc .32s ease-out forwards}
 @keyframes arc{from{scale:.5;opacity:.7}40%{opacity:1}to{scale:1.25;opacity:0}}
+/* 反撃が通った地点に残す光。撃破した敵が消えても最後まで表示する。 */
+.counterHit{
+ position:absolute;z-index:6;pointer-events:none;translate:-50% -50%;
+ width:calc(var(--unit)*1.62);aspect-ratio:1;
+ background:radial-gradient(circle,#fff 0 4%,#fff29ec9 9%,#ffa72e52 23%,transparent 53%);
+ animation:hitGlow .32s ease-out forwards
+}
+.counterHit::before,.counterHit::after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,#ff9d27,#fff8b0 26%,white 50%,#fff8b0 74%,#ff9d27);
+ clip-path:polygon(0 50%,41% 47%,47% 44%,50% 12%,53% 44%,59% 47%,100% 50%,59% 53%,53% 56%,50% 88%,47% 56%,41% 53%);
+ rotate:-35deg;animation:cutLight .26s ease-out both
+}
+.counterHit::after{inset:12%;rotate:48deg;background:#d8fcff;animation-delay:.035s}
+.counterHit i{
+ position:absolute;inset:10%;border:3px solid #fff5a5;border-radius:50%;
+ box-shadow:0 0 10px #ffad36,inset 0 0 6px #ffcb51;
+ animation:hitWave .29s ease-out both
+}
+@keyframes hitGlow{0%,35%{opacity:1}100%{opacity:0}}
+@keyframes cutLight{0%{scale:.08 1.4}35%{scale:1 1}100%{scale:1.35 .04}}
+@keyframes hitWave{from{scale:.13}to{scale:1.22;opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .counterHit::before,.counterHit::after,.counterHit i{animation:none}
+}
 @media(max-width:700px),(max-height:670px){
  #rallyBox{font-size:14px;padding:4px 18px 8px}
  #rallySide{font-size:10px;margin-top:2px}
@@ -792,6 +817,12 @@ dialog.box::backdrop{background:#09091ed6}
  <p class="hint">着弾より早い入力は −、遅い入力は ＋ で表示します。</p>
  <div id="history"></div>
 </section>
+<fieldset style="margin:14px 0;border:1px solid #515a85;border-radius:6px">
+ <legend>効果音</legend>
+ <label for="sfxVolume">音量 <output id="sfxLevel">75%</output></label>
+ <input id="sfxVolume" type="range" min="0" max="100" value="75">
+ <button class="subtle" id="sfxMute" type="button" aria-pressed="false">ミュート</button>
+</fieldset>
 <button class="confirm">閉じる</button>
 </form></dialog>
 <dialog class="box" id="journey" tabindex="-1" aria-label="ラウンド間の選択"></dialog>
@@ -1435,20 +1466,156 @@ const historyRows=[];
 function recordGuard(e,counter,duration,verdict,delta,reward){
  historyRows.unshift({round:round+1,name:e.name,counter,duration,verdict,delta,reward})
 }
-function tone(freq,duration=.11,end=freq,type='triangle',delay=0){
- if(!sound || !window.AudioContext)return;
+let sfxGain,parryBuffer,enemyParryBuffer,counterHitBuffer;
+// 敵が弾くたびにラ、シ、ド、レ、ミと上がる。
+const enemyParrySteps=[0,2,3,5,7];
+let volume=$('sfxVolume').valueAsNumber/100;
+const voices=new Set();
+function outputLevel(){
+ return sound?volume*1.25:0
+}
+// 金属の打音と、直後に高く抜ける響きを1音に合成して使い回す。
+function makeParryBuffer(context){
+ const rate=context.sampleRate;
+ const buffer=context.createBuffer(1,Math.ceil(rate*.39),rate);
+ const samples=buffer.getChannelData(0);
+ const omega=2*Math.PI*1180;
+ let sweepPhase=0;
+ for(let i=0;i<samples.length;i++){
+   const t=i/rate;
+   const phase=omega*t;
+   const envelope=Math.min(1,t/.0015,(samples.length-1-i)/(.016*rate));
+   const body=.135*Math.sin(phase)*Math.exp(-t/.073);
+   // 非整数倍の倍音に短い周波数変調を加え、刃がぶつかる瞬間を際立たせる。
+   const strike=.087*Math.sin(2.37*phase+2.8*Math.sin(1.61*phase)*Math.exp(-t/.009));
+   const clang=strike*Math.exp(-t/.032)+.039*Math.sin(3.91*phase)*Math.exp(-t/.015);
+   // 約50msで上のオクターブに滑り込み、わずかに揺れながら減衰する。
+   sweepPhase+=omega*(2.01-.86*Math.exp(-t/.016))/rate;
+   const ring=.082*Math.sin(sweepPhase)*(1-Math.exp(-t/.014))*Math.exp(-t/.083);
+   const shimmer=.024*Math.sin(phase*2.017)*Math.exp(-t/.099);
+   samples[i]=envelope*(body+clang+ring+shimmer)
+ }
+ return buffer
+}
+// 低い鋼の響きに、打ち付けた瞬間だけ急に落ちる低音を重ねる。
+function makeEnemyParryBuffer(context){
+ const rate=context.sampleRate;
+ const buffer=context.createBuffer(1,Math.ceil(rate*.31),rate);
+ const samples=buffer.getChannelData(0);
+ for(let i=0;i<samples.length;i++){
+   const t=i/rate;
+   const phase=2*Math.PI*220*t;
+   const thudPhase=2*Math.PI*(78*t+3.2*(1-Math.exp(-t/.019)));
+   const thud=.19*Math.sin(thudPhase)*Math.exp(-t/.042);
+   const steel=.146*Math.sin(phase)*Math.exp(-t/.069);
+   const clang=.082*Math.sin(2.58*phase)*Math.exp(-t/.047);
+   const snap=.066*Math.sin(6.19*phase+2.6*Math.sin(4.3*phase))*Math.exp(-t/.016);
+   const envelope=Math.min(1,t/.001,(samples.length-1-i)/(.013*rate));
+   samples[i]=envelope*(thud+steel+clang+snap)
+ }
+ return buffer
+}
+// 決めの一撃は斬撃と低い衝撃を同時に鳴らし、少し遅れて和音を響かせる。
+function makeCounterHitBuffer(context){
+ const rate=context.sampleRate;
+ const buffer=context.createBuffer(1,Math.ceil(rate*.44),rate);
+ const samples=buffer.getChannelData(0);
+ for(let i=0;i<samples.length;i++){
+   const t=i/rate;
+   const impact=2*Math.PI*(62*t+4.2*(1-Math.exp(-t/.018)));
+   const slash=2*Math.PI*(410*t+48*(1-Math.exp(-t/.022)));
+   const bass=.23*Math.sin(impact)*Math.exp(-t/.062);
+   const edge=.11*Math.sin(slash+2*Math.sin(slash*1.43))*Math.exp(-t/.028);
+   const chordTime=Math.max(0,t-.036);
+   const phase=2*Math.PI*587.33*chordTime;
+   const chord=.082*Math.sin(phase)+.058*Math.sin(phase*1.5)+.041*Math.sin(phase*2);
+   const ring=chord*Math.min(1,chordTime/.009)*Math.exp(-chordTime/.095);
+   const envelope=Math.min(1,t/.001,(samples.length-1-i)/(.02*rate));
+   samples[i]=envelope*(bass+edge+ring)
+ }
+ return buffer
+}
+function unlockAudio(){
+ const Context=window.AudioContext||window.webkitAudioContext;
+ if(!Context)return;
  try{
-   audio??=new AudioContext();
-   if(audio.state==='suspended')audio.resume();
-   const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+delay;
-   osc.type=type;osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(end,t+duration);
-   gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(type==='square'?.04:.12,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-   osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+duration)
+   if(!audio){
+     audio=new Context();
+     sfxGain=audio.createGain();
+     sfxGain.gain.value=outputLevel();
+     sfxGain.connect(audio.destination);
+     parryBuffer=makeParryBuffer(audio);
+     enemyParryBuffer=makeEnemyParryBuffer(audio);
+     counterHitBuffer=makeCounterHitBuffer(audio)
+   }
+   if(audio.state!=='running')audio.resume().catch(()=>{})
  }catch{}
 }
-$('sound').onclick=()=>{
- sound=!sound;$('sound').setAttribute('aria-pressed',sound);
- art($('sound').firstElementChild,sound?'sound':'mute');tone(720)
+for(const event of ['pointerdown','pointerup','keydown','click']){
+ document.addEventListener(event,unlockAudio,{capture:true,passive:true})
+}
+function canPlaySound(){
+ return sound&&sfxGain&&volume>0&&voices.size<6
+}
+function startVoice(source,start,gain){
+ voices.add(source);
+ source.onended=()=>{
+   voices.delete(source);
+   source.disconnect();
+   gain?.disconnect()
+ };
+ source.start(start)
+}
+function tone(freq,duration=.11,end=freq,type='triangle',delay=0,level=.12){
+ if(!canPlaySound())return;
+ const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+delay;
+ osc.type=type;
+ osc.frequency.setValueAtTime(freq,t);
+ osc.frequency.exponentialRampToValueAtTime(end,t+duration);
+ gain.gain.setValueAtTime(.0001,t);
+ gain.gain.exponentialRampToValueAtTime(level,t+.005);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ osc.connect(gain).connect(sfxGain);
+ startVoice(osc,t,gain);
+ osc.stop(t+duration)
+}
+function playBuffer(buffer,semitones=0){
+ if(!buffer||!canPlaySound())return;
+ const source=audio.createBufferSource();
+ source.buffer=buffer;
+ source.playbackRate.value=2**(semitones/12);
+ source.connect(sfxGain);
+ startVoice(source,audio.currentTime)
+}
+function guardSound(verdict,wins){
+ if(verdict==='MIRACLE'){
+   playBuffer(parryBuffer,wins)
+ }else if(verdict==='JUST'){
+   tone(760,.105,640);
+   tone(1570,.066,1480,'sine',0,.065)
+ }else if(verdict==='GUARD'){
+   tone(204,.115,107,'sine')
+ }else{
+   tone(135,.24,42,'triangle',0,.2);
+   tone(106,.085,63,'square',0,.055)
+ }
+}
+function updateSound(){
+ if(sfxGain)sfxGain.gain.setTargetAtTime(outputLevel(),audio.currentTime,.012);
+ $('sound').setAttribute('aria-pressed',sound);
+ $('sfxMute').setAttribute('aria-pressed',!sound);
+ $('sfxMute').textContent=sound?'ミュート':'ミュート解除';
+ art($('sound').firstElementChild,sound?'sound':'mute')
+}
+function toggleSound(){
+ sound=!sound;updateSound()
+}
+$('sound').onclick=$('sfxMute').onclick=toggleSound;
+$('sfxVolume').oninput=event=>{
+ const value=event.target.valueAsNumber;
+ volume=value/100;
+ $('sfxLevel').textContent=value+'%';
+ updateSound()
 };
 function burst(el,color){
  const a=el.getBoundingClientRect(),b=$('game').getBoundingClientRect();
@@ -1675,7 +1842,7 @@ async function chooseNode(node){
  tone(540,.13,750);atlas.close();
  if(node.kind==='heal'){
    const gain=Math.min(RUN.rest,hero.maxHP-hero.hp);hero.hp+=gain;
-   tone(780,.22,990);await offerLoot([randomGood()],'休息　HP +'+gain);mapStep('HP +'+gain)
+   tone(330,.15,390,'sine');tone(495,.19,525,'sine',.09,.09);await offerLoot([randomGood()],'休息　HP +'+gain);mapStep('HP +'+gain)
  }else if(node.kind==='loot'){
    await offerLoot(node.offers,'星の宝箱');
    await offerLoot([randomGood()],'星の宝箱　追加の道具');mapStep('宝箱を開けた')
@@ -1833,7 +2000,8 @@ function reset(){
 async function finish(win){
  phase='end';render();
  const title=win?'VICTORY':'DEFEAT';
- [0,1,2,3].forEach(i=>tone((win?[392,494,587,784]:[392,349,311,196])[i],.45,undefined,'triangle',i*.13));
+ (win?[392,494,587,784]:[392,349,311,196]).forEach((note,i)=>
+   tone(note,i===3?.29:.13,note,win?'triangle':'sine',i*.13));
  await sleep(550);
  $('result').querySelector('h2').textContent=title;
  runSummary(win);
@@ -1859,15 +2027,39 @@ function showRally(wins,enemy,special=false){
    (special?'必殺・星降ろし': '騎士の反撃')+(wins===PARRY.limit?'　必中！':special?'　全AP消費':'　AP 0');
  $('spar').innerHTML=Array.from({length:PARRY.limit},(_,i)=>'<i class="'+(i<wins?'lit':'')+'"></i>').join('');
  $('rallyBox').animate([{scale:.85,filter:'brightness(2)'},{scale:1.08,offset:.35},{scale:1}],225);
- tone(650+wins*110,.22,900+wins*105)
 }
-function deflect(e,parried){
+function deflect(e,parried,wins){
  const color=parried?rose:'#98edff';
  e.el.style.setProperty('--spark',color);
  e.el.classList.add('deflect');
  burst(e.sprite,color);
- tone(parried?1040:740,.19,parried?1520:470);
+ if(parried)playBuffer(enemyParryBuffer,enemyParrySteps[wins]);
+ else tone(740,.19,470);
  e.sprite.animate([{filter:'brightness(2.6)'},{filter:'brightness(1)'}],200)
+}
+function counterImpact(e,wins){
+ playBuffer(counterHitBuffer);
+ const field=$('field');
+ const bounds=field.getBoundingClientRect();
+ const target=e.sprite.getBoundingClientRect();
+ const light=document.createElement('div');
+ light.className='counterHit';
+ light.style.left=(target.left+target.width/2-bounds.left)+'px';
+ light.style.top=(target.top+target.height/2-bounds.top)+'px';
+ light.append(document.createElement('i'));
+ field.append(light);
+ light.onanimationend=event=>{
+   if(event.animationName==='hitGlow')light.remove()
+ };
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const kick=3+wins;
+ field.animate([
+   {translate:'0'},
+   {translate:kick+'px -2px'},
+   {translate:-kick*.65+'px 2px'},
+   {translate:'2px -1px'},
+   {translate:'0'}
+ ],{duration:145,easing:'ease-out'})
 }
 // 反撃にも選択中の武器を使う。通常の攻撃、反撃、必殺技とも1回だけ判定。
 async function playerStrike(e,wins,special){
@@ -1880,27 +2072,36 @@ async function playerStrike(e,wins,special){
    const star=document.createElement('i');
    star.className='starfall';e.el.append(star);
    star.onanimationend=()=>star.remove();
-   burst($('pivot'),sun);tone(720,.32,1820);
+   burst($('pivot'),sun);
+   [523,659,784,1047].forEach((note,i)=>tone(note,.26,note*1.01,'triangle',i*.043,.115));
    $('field').animate([{filter:'brightness(1)'},{filter:'brightness(1.85)'},{filter:'brightness(1)'}],360)
  }
- tone(245,duration/1000,540+wins*65);
+ // 必殺技の4音とパリィの余韻に、着弾音の枠を1つ残す。
+ if(!special)tone(245,duration/1000,540+wins*65);
  const lunge=knight.animate([{translate:'0'},{translate:dx+'px -6px'}],{duration,easing:'ease-in',fill:'forwards'});
  await sleep(duration);
  const defense=enemyDefense(e,wins),parried=defense==='PARRY',blocked=defense==='GUARD';
- if(parried||blocked)deflect(e,parried);
+ if(parried||blocked)deflect(e,parried,wins);
  if(parried){
    combo(0,0);pop(e.el,'PARRY',rose,special?'必殺技を弾いた！':'反撃！');
    showRally(wins,true)
  }else{
    const critical=e.stunned>0||Math.random()<w.crit;
    const damage=Math.round(w.atk*scale*(critical?RULE.crit:1)*(blocked?PARRY.block:1));
-   e.hp=Math.max(0,e.hp-damage);addStun(e,w.stun);
+   const counterLanded=wins>0&&!blocked;
+   e.hp=Math.max(0,e.hp-damage);
+   if(counterLanded)counterImpact(e,wins);
+   addStun(e,w.stun);
    combo(1,damage);
    const mark=blocked?'GUARD':special?'星降ろし':wins?'反撃':critical?'会心':'';
    pop(e.el,damage,blocked?'#98edff':critical||wins?sun:white,mark);
    burst(e.sprite,critical||wins?gold:silver);
-   tone(critical||wins?570:270,.15,70,'square');
+   if(!counterLanded){
+     tone(critical?1060:830,critical?.15:.085,250,'sawtooth',0,critical?.105:.055);
+     if(critical)tone(310,.19,117,'triangle',.012,.14)
+   }
    e.sprite.animate([{translate:'9px -4px',filter:'brightness(5)'},{translate:'-4px 0',filter:'brightness(1.5)'},{translate:'0'}],165)
+   if(counterLanded)await sleep(55)
  }
  lunge.cancel();
  const retreat=scaledTime(230,wins);
@@ -1953,7 +2154,7 @@ async function action(kind,i){
      if(i===2)addStun(e,value);
      if(i===3)hero.boost=value
    }
-   render();tone(430,.16,740);pop(target,text,meat?rose:sun);burst(target,sun);await sleep(480)
+   render();tone(330,.15,390,'sine');tone(495,.19,525,'sine',.09,.09);pop(target,text,meat?rose:sun);burst(target,sun);await sleep(480)
  }
  if(!hero.hp)return finish(false);
  const queue=[];
@@ -1995,14 +2196,16 @@ document.addEventListener('keydown',e=>{
  if(attack&&e.code==='Space'){e.preventDefault();guard(e)}
 });
 function defend(e,verdict,counter,special){
- // 防御できた場合の被ダメージは従来どおり。反撃での失敗だけ倍率を適用。
- const multiplier={MIRACLE:0,JUST:RULE.perfect,GUARD:RULE.block,MISS:counter?POWER.enemy:1}[verdict];
- const loss=Math.round(e.atk*multiplier);
- hero.hp=Math.max(0,hero.hp-loss);
  if(verdict==='MIRACLE'){
    hero.hp=Math.min(hero.maxHP,hero.hp+RULE.heal);
-   hero.ap=special?0:RULE.maxAP
+   hero.ap=special?0:RULE.maxAP;
+   return 0
  }
+ // 端数の丸めでガード時の被ダメージがゼロにならないようにする。
+ const multiplier={JUST:RULE.perfect,GUARD:RULE.block,MISS:counter?POWER.enemy:1}[verdict];
+ const loss=Math.max(1,Math.round(e.atk*multiplier));
+ hero.hp=Math.max(0,hero.hp-loss);
+ $('health').animate([{color:'#ff795f',textShadow:'0 0 6px #ff3651'},{color:'#fff8e8',textShadow:'none'}],360);
  if(verdict==='JUST')addAP(RULE.justAP);
  return loss
 }
@@ -2029,7 +2232,7 @@ async function enemyStrike(e,wins,counter){
      e.sprite.style.filter='brightness('+(1+wind*.75)+')';
      ring.style.transform='translate(-50%,-50%) scale('+(1+(1-t)*.7)+')';
      if(t>=1&&!landed){
-       landed=true;burst(pivot,gold);tone(145,.13,44,'square');
+       landed=true;burst(pivot,gold);
        $('shieldArt').animate([{filter:'brightness(2.5)'},{filter:'brightness(1)'}],125)
      }
      // 着弾後のMIRACLEと範囲外の遅い入力も誤差ログに残す。
@@ -2046,10 +2249,7 @@ async function enemyStrike(e,wins,counter){
  const delta=dt===null?'入力なし':signed(dt)+'ms';
  recordGuard(e,counter,duration,verdict,delta,reward);
  pop(pivot,verdict==='MISS'?'失敗':verdict==='GUARD'?'ガード':verdict,color,delta+'　'+reward);
- if(riposte||verdict==='JUST'){
-   tone(784,.28);tone(1175,.3,1175,'triangle',.08);
-   if(riposte)tone(1568,.5,1568,'triangle',.17)
- }else tone(190,.17,75);
+ guardSound(verdict,wins);
  if(riposte){
    // 判定後の光も、着弾点と同じ盾の星から広がる。
    const shine=document.createElement('i');
