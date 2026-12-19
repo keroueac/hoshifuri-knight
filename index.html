@@ -323,7 +323,7 @@ dialog.box::backdrop{background:#09091ed6}
 @media(max-width:390px){#rallyBox{font-size:12px}}
 /* 所持品と行動ボタン */
 [hidden]{display:none!important}
-#hud{width:var(--hud);position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space);grid-template-areas:"actions" "bag"}
+#hud{width:var(--hud);position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);gap:var(--space);grid-template-areas:"bag actions"}
 .use{background:linear-gradient(160deg,#242d50,#131830);border:2px solid #535c87;box-shadow:inset 0 2px #ffffff13,0 3px #07091b;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:7px}
 #bag{grid-area:bag;min-width:0;display:grid;gap:var(--space)}
 #weapons,#supplies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space)}
@@ -346,7 +346,7 @@ dialog.box::backdrop{background:#09091ed6}
 .use.spent{filter:saturate(.1);opacity:.55}
 .use:disabled:not(.spent){filter:brightness(.82)}
 /* 行動メニュー。ガード中も元の行の高さを保ち、戦場を動かさない。 */
-#actions{grid-area:actions;display:grid;grid-template-columns:1.16fr 1fr;grid-template-rows:clamp(78px,12.4vh,132px);gap:var(--space)}
+#actions{grid-area:actions;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:var(--space)}
 .action{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.6vw,24px);white-space:nowrap;letter-spacing:.06em;font-size:clamp(26px,3.4vw,42px);font-weight:900;text-shadow:0 3px #51192b,0 1px 6px #561424aa;color:#fffdf2;border-width:3px;border-radius:14px;box-shadow:inset 0 3px #ffffff4a,inset 0 -6px #2c011644,0 0 0 2px #080921,0 5px #050516;isolation:isolate;overflow:hidden}
 .action:before{content:"";position:absolute;inset:3px;z-index:-1;border:1px solid #fff4c94a;border-radius:9px;background:linear-gradient(140deg,#ffffff18 25%,transparent 25.2% 73%,#220e2814 73.2%);pointer-events:none}
 .action canvas{height:76%;width:auto;filter:drop-shadow(0 4px 0 #270b2d51)}
@@ -354,24 +354,22 @@ dialog.box::backdrop{background:#09091ed6}
 #strike{border-color:#ffcb75;background:linear-gradient(#ff8253,#ea3f38 50%,#c92b3c 51%,#9c1935)}
 #strike:disabled{filter:saturate(.25) brightness(.77)}
 #meat{border-color:#ffd58b;background:linear-gradient(#f4a43f,#ce6322 50%,#b4451f 51%,#8c331c)}
-#hud.guarding #bag{visibility:hidden;pointer-events:none}
-#guard{position:absolute;inset:0;width:100%;height:100%;z-index:5;flex-direction:column;gap:clamp(6px,1.2vh,16px);touch-action:none;background:radial-gradient(ellipse at 50% 34%,#2a68ba,#193f83 65%,#102451);border-color:#7daee9;color:white;text-shadow:0 3px 0 #102f65,0 1px 9px #091e53;font-size:clamp(33px,5vh,52px);line-height:1.25;letter-spacing:.12em}
-#guard:before{inset:6px;border:1px solid #bfe6ff69;box-shadow:inset 0 0 0 3px #163c7e66,0 0 0 1px #0c30689c;background:repeating-conic-gradient(from -6deg at 50% 38%,#d6faff09 0 12deg,transparent 12deg 24deg);mask-image:linear-gradient(#fff, #fff9)}
+#strike{grid-area:1/1}
+#meat{grid-area:2/1}
+#guard{grid-area:1/1/3/2}
+#meat:disabled{filter:saturate(.6) brightness(.78)}
+#guard{touch-action:none;background:linear-gradient(#3777bb,#193f83 65%,#102451);border-color:#7daee9;color:white;text-shadow:0 3px 0 #102f65,0 1px 9px #091e53}
 #guard.ready{background:radial-gradient(ellipse at 50% 36%,#388ada,#1957af 61%,#14377d);border-color:#9fe9ff;box-shadow:0 0 16px #3ea9ff66,inset 0 4px #e0fdff61,inset 0 -7px #0e245a70,0 4px #080f27}
 #guard.pressed{filter:brightness(1.36)}
-#guardArt{height:43%;filter:drop-shadow(0 5px #08143660) drop-shadow(0 0 16px #93e8ff42)}
-#guard b:before,#guard b:after{content:"✦";font-size:.55em;color:#ffe6a1;display:inline-block;vertical-align:.2em;margin-inline:16px;letter-spacing:0}
-#guard small{color:#deefff;font:700 clamp(14px,2vh,19px)/1.6 "Yu Gothic",sans-serif;letter-spacing:.06em;margin-top:5px;text-shadow:0 2px #0d2751}
+#guard small{color:#deefff;font:700 clamp(13px,1.8vh,18px)/1.5 "Yu Gothic",sans-serif;letter-spacing:.02em;text-shadow:0 2px #0d2751}
 @media(max-width:700px){
- #actions{grid-template-rows:clamp(78px,12.8vh,122px)}
  .action{font-size:clamp(25px,7.5vw,36px);gap:1.5vw;letter-spacing:.025em}
  .action canvas{width:min(16vw,9vh);height:auto}
  .action small{font-size:clamp(15px,4.2vw,19px)}
- #guardArt{width:auto;height:40%}
+ #guard small{font-size:clamp(11px,3vw,14px)}
  #strike.powered small{font-size:clamp(11px,3.2vw,15px)}
 }
 @media(max-height:625px){
- #actions{grid-template-rows:73px}
  .action{font-size:24px}
  .action small{font-size:14px}
 }
@@ -522,9 +520,159 @@ dialog.box::backdrop{background:#09091ed6}
  #combo small{font-size:11px}
  #rally{top:10px}
 }
+/* タイトル */
+#home{padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:auto;background:#0c0e23}
+#home::backdrop{background:#0c0e23}
+#cover{position:relative;height:100%;min-height:520px;width:100%;overflow:hidden;isolation:isolate;text-align:center}
+#sunset,#cover:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#cover:after{content:"";z-index:-1;background:linear-gradient(180deg,#0b092854,transparent 48%,transparent 67%,#0f1234a6 79%,#080e25)}
+.wallet{display:flex;align-items:center;justify-content:center;gap:7px;color:#fff2c9;background:#0f1129df;border:1px solid #b79963;border-radius:8px;box-shadow:0 3px #070b21, inset 0 1px #ffffff30;padding:7px 14px;font-size:14px}
+.wallet canvas{width:23px}
+.wallet b{font:bold 20px Georgia;color:#ffdc81;margin-left:4px}
+#cover .wallet{position:absolute;top:max(18px,env(safe-area-inset-top));right:clamp(14px,3vw,60px)}
+.mast{position:absolute;top:25%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;color:#ffe6a3;filter:drop-shadow(0 3px #271638) drop-shadow(0 0 15px #160e43a1)}
+.mast h2{font:900 min(12.3vw,11.5vh,122px)/1.38 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;margin:0;letter-spacing:.06em;color:#fff1c5;text-shadow:0 2px #cc8443,0 4px #612847;-webkit-text-stroke:.055em #321932;paint-order:stroke fill}
+.sigil,.subname{display:flex;align-items:center;justify-content:center;gap:14px}
+.sigil canvas{width:clamp(32px,6.4vh,74px);filter:drop-shadow(0 0 12px #ffc642)}
+.sigil:before,.sigil:after{content:"";width:26%;height:2px;background:linear-gradient(to right,transparent,#f7d184)}
+.sigil:after{transform:scaleX(-1)}
+.subname{font:900 clamp(18px,min(5.6vw,4.2vh),43px) "Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.28em;color:#ffe59a;text-shadow:0 2px #512447;-webkit-text-stroke:3px #331c3f;paint-order:stroke fill}
+.subname:before,.subname:after{content:"◆";font-size:.45em;color:#ffcf6b}
+.coverKnight{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);width:min(48vw,24vh,270px)}
+.coverKnight:before{content:"";position:absolute;bottom:-1%;left:12%;width:76%;height:11%;background:#10112a99;border-radius:50%}
+.coverKnight canvas{width:100%;display:block;filter:drop-shadow(0 4px #160f32a6);transform-origin:50% 100%;animation:idleKnight 2s ease-in-out infinite alternate}
+@keyframes idleKnight{to{transform:scale(1.015,.966)}}
+.startMenu{position:absolute;top:72%;left:50%;width:min(75%,380px);transform:translateX(-50%);display:grid;gap:clamp(10px,2vh,19px)}
+.startMenu button{font-weight:900;letter-spacing:.12em;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:10px;box-shadow:inset 0 2px #ffffff53,inset 0 -5px #4d244231,0 0 0 3px #101027,0 5px #040918;font-size:clamp(17px,2.6vh,25px)}
+#begin{background:linear-gradient(#fff3b4,#ffcc69 50%,#f5ae50 51%,#e88e3e);height:clamp(55px,9.1vh,87px);color:#412034;text-shadow:0 1px #ffed9c;border:3px solid #fff1ba;font-size:clamp(22px,3.5vh,35px)}
+#begin:before,#begin:after{content:"✦";color:#95472b;font-size:.66em}
+#visit{height:clamp(47px,7.4vh,69px);background:linear-gradient(#393d72,#1b1e43);border:2px solid #979bd2}
+#visit canvas{height:73%}
+#saveNotice{color:#ffbcaa;font-size:11px}
+@media(max-height:640px){.mast{top:27%}.mast h2{font-size:min(11vw,9vh)}.sigil canvas{width:28px}.startMenu{top:70%}}
+/* 永続強化 */
+#store,#erase,#result{max-height:94dvh;overflow-y:auto;border-color:#bfa06c;scrollbar-width:thin}
+#store{width:min(510px,95vw);padding:clamp(12px,3vw,22px);background:linear-gradient(#292d53,#111329)}
+.shopHead{display:flex;align-items:center;justify-content:space-between}
+.shopHead h2{font-size:clamp(18px,5vw,24px);margin:0}
+#products{display:grid;gap:8px;margin-bottom:16px}
+.product{padding:10px;display:grid;grid-template-columns:42px minmax(0,1fr) 84px;align-items:center;gap:10px;background:linear-gradient(115deg,#272b50,#141932);border:1px solid #555b86;border-radius:8px;box-shadow:0 2px #0b0c23}
+.product>canvas{width:90%;justify-self:center}
+.product strong{font-size:15px;color:#fff3d6}
+.product small{display:block;font-size:13px;margin-top:4px;color:#bfd6f4}
+.product button,.pay{display:flex;align-items:center;justify-content:center;gap:5px}
+.product button{padding:9px 0;border-radius:6px;border:1px solid #ffe29a;background:linear-gradient(#8a563e,#59324a);font-size:17px;color:#ffedae;box-shadow:0 2px #0b0b20}
+.product button:disabled{background:#11152c;color:#b4bad4;border-color:#4f5273;font-size:15px}
+.product button canvas,.pay canvas{width:21px!important}
+.tiers{display:inline-flex;gap:3px;margin-left:10px;vertical-align:middle}
+.tiers i{display:inline-block;width:9px;height:6px;transform:skew(-17deg);background:#0a0f26;outline:1px solid #616582}
+.tiers .lit{background:#ffdf7b;outline-color:#bf8645}
+#clearData{display:block;margin:14px auto 0;color:#eab1ae;padding:5px;font-size:12px}
+#doClear{background:#952c48}
+#store .hint{color:#fff1c5}
+#result .bottomRow .subtle{margin:0 0 12px}
+#retry{width:100%}
+.pay{background:#332646;border:1px solid #986e59;border-radius:7px;margin:8px 0;color:#ffe297;padding:6px}
+.pay strong{font-size:21px;margin-inline:4px}.pay small{color:#fce7d0}
+.foundItem{text-align:center;color:#80edce;font-size:14px}
+.weapon.empty,.use.empty{background:#10132a;color:#8e98bb;border:2px dashed #444968;box-shadow:inset 0 2px 6px #06081980;gap:5px;font-size:13px}
+.empty span{font:400 22px/1 sans-serif}
+#supplies{min-height:57px}
+@media(max-width:700px){#supplies{min-height:clamp(68px,9.4vh,80px)}.use.empty,.weapon.empty{font-size:11px}}
+@media(max-width:700px) and (max-height:740px){#supplies{min-height:64px}}
+@media(max-width:460px),(max-height:730px){
+ #store{padding:13px}#products{gap:6px}
+ .product{grid-template-columns:30px minmax(0,1fr) 60px;gap:6px;padding:7px}
+ .product strong{font-size:13px}.product small{font-size:11px}
+ .product button{font-size:15px}.product button canvas{width:17px!important}
+ .tiers i{width:6px;height:5px}.wallet{font-size:12px;padding:5px 8px}
+ .wallet b{font-size:18px}.wallet canvas{width:19px}
+}
+@media(max-width:365px){.product{grid-template-columns:24px minmax(0,1fr) 53px;padding:6px 4px}.product small{font-size:10px}.tiers{margin-left:5px}}
+/* 下部メニューの左に所持品、右に行動。敵の攻撃中のみガードが2段を占める。 */
+#actions{min-height:0;min-width:0}
+#actions .action{font-size:clamp(23px,min(6.6vw,3.7vh),35px);line-height:1.15;min-width:0;min-height:0;gap:clamp(5px,2vw,16px)}
+#actions .action canvas{height:auto;width:min(34%,7.1vh);max-height:90%;object-fit:contain}
+#actions .action small{font-size:clamp(13px,min(3.8vw,1.9vh),18px)}
+#actions #guard small{font-size:clamp(11px,3.1vw,16px)}
+#actions #strike.powered small{font-size:clamp(10px,3vw,14px)}
+#bag .sealed{display:flex;flex-direction:column;gap:9px;border:2px solid #383e61;color:#8c94b7;background:repeating-linear-gradient(-45deg,#11142a 0 6px,#141730 6px 12px)}
+.sealed i{position:relative;background:#687298;border-radius:3px;height:14px;width:19px;box-shadow:inset 0 -3px #515976;margin-top:7px}
+.sealed i:before{content:'';position:absolute;left:3px;top:-8px;border:3px solid #687298;border-radius:7px 7px 0 0;width:7px;height:8px}
+.sealed i:after{content:'';position:absolute;left:8px;top:4px;width:3px;height:6px;background:#181d38}
+#journey .choice:disabled{opacity:.7;border-color:#525b7e}
+#journey .choice:disabled .pickMark{color:#ffab91}
+#journey #pass{width:100%}
+#journey .pickMark{top:6px;right:8px}
+#journey .choice{padding-top:12px}
+#supplies{min-height:clamp(64px,8vh,88px)}
+#actions #guard{flex-direction:column;gap:6px}
+#actions #guard canvas{width:min(45%,12vh);max-height:45%}
+#bag .use{flex-direction:column;gap:1px;text-align:center;font-size:12px;padding:3px 0}
+#bag .use canvas{width:clamp(23px,3.8vh,34px)}
+#bag .use b{position:absolute;right:4px;top:3px;font-size:10px}
+#bag .use small{font-size:11px}
+#bag .use.sealed{gap:7px}
+@media(max-width:900px){
+ #bag{--cell:clamp(80px,13dvh,120px);--goods:clamp(48px,7.3dvh,66px);--space:clamp(5px,1.65vw,8px)}
+ #weapons,#supplies{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #weapons{grid-auto-rows:var(--cell)}
+ #supplies{grid-auto-rows:var(--goods);min-height:0}
+ #bag .weapon{padding:11px 0 3px;line-height:1.18}
+ #bag .weapon strong{font-size:clamp(10px,2.94vw,14px)}
+ #bag .tag{top:2px;left:2px;padding:1px 3px;font-size:10px}
+ #bag .weapon[aria-pressed=true]:after{font-size:11px;line-height:15px;width:15px;top:3px;right:3px}
+ #bag .art canvas{width:clamp(28px,5.1dvh,47px)}
+ #bag .numbers{font-size:10px;margin-top:2px;padding-top:2px;line-height:1.1}
+ #bag .numbers b{font-size:12px;display:block;margin-top:1px}
+ #bag .use{font-size:11px;line-height:1.1;padding:1px 0}
+ #bag .use small{font-size:10px}
+ #bag .use canvas{width:clamp(17px,2.9dvh,27px)}
+ #bag .use b{font-size:9px}
+ #bag .use.empty{flex-direction:row;gap:4px}
+ #bag .use.sealed i{scale:.8;margin-top:4px}
+ #actions .action{flex-direction:column;gap:4px}
+ #actions .action canvas{width:min(46%,8vh);max-height:48%}
+ #actions #guard canvas{width:min(65%,14vh)}
+}
+@media(max-height:690px) and (max-width:900px){
+ #bag{--cell:clamp(71px,12.8dvh,88px);--goods:clamp(44px,7.4dvh,50px);--space:5px}
+ #bag .art canvas{width:clamp(24px,4.5dvh,30px)}
+ #bag .numbers,#bag .numbers b{font-size:clamp(9px,2.55vw,11px);display:flex}
+ #bag .numbers span{display:flex;align-items:center;gap:1px}
+ #bag .weapon strong{font-size:clamp(10px,2.8vw,12px)}
+ #bag .use canvas{width:17px}
+ #actions .action canvas{width:min(36%,7.4vh)}
+}
+@media(max-height:625px){
+ #field{--unit:min(22vw,11vh);--foot:26px}
+ #actions .action{font-size:20px}
+ #actions .action small{font-size:12px}
+ #combo{top:3%}
+}
+@media(min-width:701px) and (max-width:900px){
+ #bag{--cell:clamp(68px,12dvh,105px);--goods:clamp(42px,7dvh,66px);--space:6px}
+ #field{--unit:min(15vw,15vh)}
+ #bag .use{flex-direction:row;gap:6px}
+ #bag .weapon{padding-top:3px}
+ #bag .weapon strong{font-size:12px}
+ #bag .numbers b{display:inline}
+ #bag .art canvas{width:clamp(23px,4.3vh,43px)}
+}
+@media(min-width:901px){
+ #bag .weapon strong{font-size:clamp(12px,1.35vw,16px)}
+ #bag .numbers{font-size:11px}
+ #bag .numbers b{font-size:13px}
+}
 </style>
 </head>
 <body>
+<div id="launchHelp" style="position:fixed;inset:0;z-index:9999;display:grid;place-content:center;padding:24px;text-align:center;line-height:1.8;background:linear-gradient(#111531,#302349,#111531)">
+ <strong style="font-size:24px;color:#ffe095">星降りの騎士</strong>
+ <span>〜 星環の迷宮 〜</span>
+ <p>この画面から進まない場合は、<br>チャットのプレイ用リンクを<br>ChromeやSafariで開いてください。</p>
+ <small>ゲームの起動にはJavaScriptが必要です。</small>
+</div>
 <main id="game">
 <canvas id="sky"></canvas><canvas id="motes"></canvas>
 <header>
@@ -557,15 +705,43 @@ dialog.box::backdrop{background:#09091ed6}
 <section id="hud" aria-label="バトル操作">
  <div id="actions">
    <button class="action" id="strike"><canvas id="blade"></canvas><span>攻撃<small id="price"></small></span></button>
+   <button class="action" hidden id="guard"><canvas id="guardArt" data-art="shield"></canvas><span><b>ガード</b><small id="guardCue">輪が重なったら</small></span></button>
    <button class="action" id="meat"><canvas data-art="meat"></canvas><span>肉<small id="ration"></small></span></button>
  </div>
  <div id="bag" aria-label="アイテム欄">
    <div id="weapons" aria-label="武器"></div>
    <div id="supplies" aria-label="消費アイテム"></div>
  </div>
-   <button class="action" hidden id="guard"><canvas id="guardArt" data-art="shield"></canvas><span><b>ガード</b><small id="guardCue"></small></span></button>
 </section>
 </main>
+<dialog id="home" aria-label="星降りの騎士 〜星環の迷宮〜" tabindex="-1">
+ <div id="cover">
+  <canvas id="sunset"></canvas>
+  <div class="wallet"><canvas data-art="shard"></canvas>星の欠片 <b id="balance">0</b></div>
+  <div class="mast">
+   <div class="sigil"><canvas data-art="star"></canvas></div>
+   <h2>星降りの騎士</h2><div class="subname">星環の迷宮</div>
+  </div>
+  <div class="coverKnight"><canvas data-art="knight"></canvas></div>
+  <div class="startMenu">
+   <button id="begin"><span>ラン開始</span></button>
+   <button id="visit"><canvas data-art="chest"></canvas>ショップ</button>
+   <small id="saveNotice" hidden>この環境では進行を保存できません。</small>
+  </div>
+ </div>
+</dialog>
+<dialog id="store" class="box" aria-label="ショップ">
+ <div class="shopHead"><h2>ショップ</h2><div class="wallet"><canvas data-art="shard"></canvas>星の欠片 <b id="shopMoney"></b></div></div>
+ <p class="hint" id="purchaseNote" role="status"></p>
+ <div id="products"></div>
+ <button class="confirm" id="leaveShop">タイトルに戻る</button>
+ <button id="clearData">通貨・購入状態をリセット</button>
+</dialog>
+<dialog id="erase" class="box">
+ <h2>進行をリセットしますか？</h2>
+ <p class="hint">星の欠片とショップの全強化を消去します。武器図鑑は残ります。この操作は取り消せません。</p>
+ <div class="bottomRow"><button class="subtle" id="cancelClear">キャンセル</button><button class="subtle" id="doClear">リセットする</button></div>
+</dialog>
 <dialog id="atlas" aria-label="星環の迷宮のマップ" tabindex="-1">
  <canvas id="vista"></canvas>
  <div id="mapLayout">
@@ -601,15 +777,15 @@ dialog.box::backdrop{background:#09091ed6}
  <input id="enemyParry" type="range" min="0" max="100" step="1" aria-describedby="parryHint">
  <p class="hint" id="parryHint"></p>
  <button type="button" class="subtle" id="nativeParry">敵ごとのパリィ率に戻す</button>
- <p class="hint">MIRACLEで自動反撃。成功時にAPが満タンなら全消費して必殺技。応酬中の5回目は必中です。</p>
+ <p class="hint">JUSTと通常ガードは着弾前のみ。着弾後はMIRACLEの範囲を過ぎると失敗。MIRACLEで自動反撃。成功時にAPが満タンなら全消費して必殺技。応酬中の5回目は必中です。</p>
 </div>
 </section>
 <section class="pane" hidden>
- <p class="hint">武器ごとの基本値を設定します。拾った武器には固有の強化分が加わります。</p>
+ <p class="hint">拾う武器の基本値です。開始武器は剣の基本値に初期補正とショップ強化を反映します。</p>
  <div id="arsenal"></div>
 </section>
 <section class="pane" hidden>
- <p class="hint">道具は各1個まで。初期数の変更は次のランから有効です。</p>
+ <p class="hint">道具は各1個まで。旅支度と肉の強化を反映済みです。初期数は次のランから道具枠の範囲で反映します。</p>
  <div id="effects"></div>
 </section>
 <section class="pane" hidden>
@@ -620,23 +796,23 @@ dialog.box::backdrop{background:#09091ed6}
 </form></dialog>
 <dialog class="box" id="journey" tabindex="-1" aria-label="ラウンド間の選択"></dialog>
 <dialog class="box" id="catalog" aria-label="武器図鑑"></dialog>
-<dialog class="box" id="result"><canvas data-art="star"></canvas><h2></h2><p></p><div id="summary"></div><button class="subtle" id="lastLog">判定ログ</button><button class="subtle" id="records">武器図鑑</button><button id="retry" class="confirm">新しいランを始める</button></dialog>
+<dialog class="box" id="result"><canvas data-art="star"></canvas><h2></h2><p></p><div id="summary"></div><div class="bottomRow"><button class="subtle" id="lastLog">判定ログ</button><button class="subtle" id="records">武器図鑑</button></div><button id="returnHome" class="confirm">タイトルに戻る</button><button id="retry" class="subtle">新しいランを始める</button></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const RULE={hp:220,ap:6,maxAP:10,shield:30,normal:400,just:120,miracle:40,
   block:.5,perfect:.15,justAP:2,heal:20,meatAP:2,killAP:1,crit:1.8,stun:100,stunTurns:3};
 const STARTERS=[
- {name:'短剣',art:'daggers',ap:2,atk:22,stun:10,crit:.20},
- {name:'剣',art:'sword',ap:3,atk:36,stun:18,crit:.10},
- {name:'斧',art:'axe',ap:4,atk:52,stun:30,crit:.08},
- {name:'大槌',art:'hammer',ap:5,atk:70,stun:45,crit:.05}
+ {name:'短剣',art:'daggers',ap:2,atk:19,stun:10,crit:.20},
+ {name:'剣',art:'sword',ap:3,atk:30,stun:18,crit:.10},
+ {name:'斧',art:'axe',ap:4,atk:40,stun:30,crit:.08},
+ {name:'大槌',art:'hammer',ap:5,atk:51,stun:45,crit:.05}
 ];
 const GOODS=[
- {name:'回復薬',art:'heal',value:60,initial:1,unit:'HP +'},
- {name:'肉（大）',art:'feast',value:6,initial:1,unit:'AP +'},
- {name:'閃光玉',art:'flash',value:70,initial:1,unit:'ピヨ +'},
- {name:'力の薬',art:'boost',value:2,initial:1,unit:'火力 ×'}
+ {name:'回復薬',art:'heal',value:60,initial:0,unit:'HP +'},
+ {name:'肉（大）',art:'feast',value:6,initial:0,unit:'AP +'},
+ {name:'閃光玉',art:'flash',value:70,initial:0,unit:'ピヨ +'},
+ {name:'力の薬',art:'boost',value:2,initial:0,unit:'火力 ×'}
 ];
 const POWER={player:2,enemy:2,special:4};
 const effectText=i=>GOODS[i].unit+GOODS[i].value;
@@ -665,14 +841,71 @@ function sample(list,count){
  while(out.length<count)out.push(pool.splice(randInt(pool.length),1)[0]);
  return out
 }
-// 拾得時に強化分だけを抽選し、調整中も各武器の個性を保つ。
-function rollWeapon(floor,type,rare=false){
- const base=STARTERS[type],variant=randInt(6);
- const scale=1+floor*.022+(rare ? .16 : 0)+randInt(10)/100;
- const extra=randInt(5)+(rare?3:0);
+// ランの調整値。火力は武器種の基本値＋エリア補正＋小さな個体差。
+const BALANCE={
+  startPenalty:6, startStun:12, starterNames:['古びた剣','磨いた剣','鋼の剣','星鋼の剣'],
+  areaBonus:[0,2,4,6], variance:1, eliteBonus:1, firstAreaTypes:[0,1,2],
+  dropRate:.30, weaponChance:.55, enemyPower:1.14, elitePower:1.2,
+  payout:{base:1,kill:2,clear:1,zone:6,keeper:3,boss:15,victory:25},
+  upgrades:{
+   weaponSlots:{name:'武器枠',art:'axe',prices:[6,18,40]},
+   itemSlots:{name:'道具枠',art:'chest',prices:[3,9,20,36]},
+   hp:{name:'初期HP',art:'heart',prices:[6,15,30,50],step:10},
+   ap:{name:'初期AP',art:'bolt',prices:[10,24,48],step:1},
+   supplies:{name:'旅支度',art:'heal',prices:[8,20,38],order:[0,1,2]},
+   blade:{name:'開始武器',art:'sword',prices:[7,17,34],step:2},
+   parry:{name:'パリィの心得',art:'shield',prices:[12,28,55],step:2},
+   meat:{name:'肉の回復量',art:'meat',prices:[18,50],step:1}
+  }
+};
+const SAVE_KEY='starfall.progress.v1',UP= BALANCE.upgrades;
+function emptyProgress(){
+ return {shards:0,levels:Object.fromEntries(Object.keys(UP).map(k=>[k,k==='itemSlots'?1:0]))}
+}
+let persistent=true;
+function readProgress(){
+ const data=emptyProgress();
+ try{
+  const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+  if(Number.isSafeInteger(saved?.shards)&&saved.shards>=0)data.shards=saved.shards;
+  for(const k in UP){
+   const value=saved?.levels?.[k];
+   if(Number.isInteger(value)&&value>=0&&value<=UP[k].prices.length)data.levels[k]=value
+  }
+  // 旧セーブの購入済み枠と旅支度を保ち、最初の1枠は常に解放。
+  data.levels.itemSlots=Math.max(1,data.levels.itemSlots,data.levels.supplies);
+ }catch{persistent=false}
+ return data
+}
+let progress=readProgress();
+function saveProgress(){
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(progress));persistent=true}
+ catch{persistent=false}
+}
+const weaponSlots=()=>1+progress.levels.weaponSlots;
+const itemSlots=()=>progress.levels.itemSlots;
+function initialBag(){
+ let free=itemSlots();
+ return GOODS.map(g=>g.initial&&free>0?(free--,1):0)
+}
+const boost=k=>progress.levels[k]*UP[k].step;
+const startingHP=()=>RULE.hp+bonus()+boost('hp');
+const startingAP=()=>Math.min(RULE.maxAP,RULE.ap+boost('ap'));
+const swordPower=(lv=progress.levels.blade)=>Math.max(1,STARTERS[1].atk-BALANCE.startPenalty+lv*UP.blade.step);
+const standardMeat=RULE.meatAP;
+function starterSword(){
+ const base=STARTERS[1];
+ return {name:BALANCE.starterNames[progress.levels.blade],art:base.art,
+   get ap(){return base.ap},get atk(){return swordPower()},
+   get stun(){return Math.round(base.stun*BALANCE.startStun/18)},crit:base.crit}
+}
+function rollWeapon(zone,type,rare=false){
+ const base=STARTERS[type],variant=randInt(NAMES[type].length);
+ const extra=BALANCE.areaBonus[zone]+randInt(BALANCE.variance+1)+(rare?BALANCE.eliteBonus:0);
+ const stun=randInt(3)+(rare?2:0),crit=randInt(4)+(rare?2:0);
  return {type,art:base.art,name:NAMES[type][variant],hue:AURAS[variant],rare,
-   get ap(){return base.ap},get atk(){return Math.round(base.atk*scale)},
-   get stun(){return base.stun+extra},crit:(Math.round(base.crit*100)+randInt(7)+(rare?5:0))/100}
+   get ap(){return base.ap},get atk(){return base.atk+extra},
+   get stun(){return base.stun+stun},crit:base.crit+crit/100}
 }
 let canSave=true,known=new Set();
 try{
@@ -712,7 +945,7 @@ function encounter(floor,hard){
    parryRate:final?PARRY.final:(boss?11+floor/3:PARRY.rate[e.art])+(hard?PARRY.eliteBonus:0),
    guardRate:PARRY.guard[e.art],
    name:(hard?'烈・':'')+e.name,
-   hp:Math.round(e.hp*(hard?1.16:1)),atk:Math.round(e.atk*(hard?1.2:1)),
+   hp:Math.round(e.hp*(hard?1.16:1)),atk:Math.round(e.atk*BALANCE.enemyPower*(hard?BALANCE.elitePower:1)),
    motion:hard?[650,780,610,850][(floor+j)%4]:e.motion}))
 }
 const PLACES={
@@ -729,8 +962,8 @@ function generateMap(){
    const ys=kinds.length===1?[50]:kinds.length===2?[24+randInt(10),67+randInt(10)]:[15,50,85];
    const col=kinds.map((kind,row)=>{
      const node={id:nodes.length,step,zone,kind,fight,y:ys[row],next:[]};
-     if(kind==='elite')node.prize=rollWeapon(fight,randInt(STARTERS.length),true);
-     if(kind==='loot')node.offers=sample(STARTERS.map((_,t)=>t),3).map(t=>rollWeapon(fight,t));
+     const types=zone===0?BALANCE.firstAreaTypes:STARTERS.map((_,i)=>i);
+     if(kind==='loot')node.offers=sample(types,3).map(t=>rollWeapon(zone,t));
      if(['battle','elite','boss'].includes(kind))node.group=encounter(fight,kind==='elite');
      nodes.push(node);return node
    });
@@ -773,9 +1006,9 @@ function advance(node){
 }
 let loadout,run;
 function newRun(){
- loadout=STARTERS.slice();
- run={map:generateMap(),started:performance.now(),cleared:0,hard:0,turns:0,initial:known.size};
- return {maxHP:RULE.hp+bonus(),hp:RULE.hp+bonus(),ap:RULE.ap,weapon:1,items:GOODS.map(g=>g.initial),boost:1}
+ loadout=[starterSword()];
+ run={map:generateMap(),started:performance.now(),cleared:0,hard:0,turns:0,kills:0,keepers:0,paid:false,initial:known.size};
+ return {maxHP:startingHP(),hp:startingHP(),ap:startingAP(),weapon:0,items:initialBag(),boost:1}
 }
 function equip(w,slot){
  loadout[slot]=w;hero.weapon=slot;record(w)
@@ -792,7 +1025,7 @@ function enemyDefense(e,wins){
 }
 function grade(dt,t){
  if(Math.abs(dt)<=t.miracle)return 'MIRACLE';
- if(Math.abs(dt)<=t.just)return 'JUST';
+ if(dt>=-t.just && dt< -t.miracle)return 'JUST';
  if(dt>=-RULE.normal && dt< -t.just)return 'GUARD';
  return 'MISS';
 }
@@ -1017,6 +1250,12 @@ function art(c,k){
    if(k==='sound'){r(silver,12,7,2,6);r(silver,15,4,2,2);r(silver,17,6,2,8);r(silver,15,14,2,2)}
    else{line(rose,12,7,17,12,2);line(rose,12,12,17,7,2)}return
  }
+ if(k==='shard'){
+   p('#472578',4,12,16,1,28,12,16,31);
+   p('#faac47',5,12,16,2,27,12,16,29);p('#fff395',5,12,16,2,12,12,16,29);
+   p(white,12,12,16,2,20,12);p('#ffdf67',12,12,20,12,16,29);line('#ffe489',5,12,26,12);
+   shine(24,6,3,white);outline(c);return
+ }
  if(k==='star'){
    p(gold,16,1,19,11,30,15,20,19,16,31,12,20,2,15,13,12);p(white,16,1,16,16,2,15,13,12);p(sun,16,15,30,15,20,18,16,31);p(white,16,9,22,15,16,22,10,15);shine(25,5,3);shine(6,24,2);return
  }
@@ -1075,7 +1314,7 @@ function paintView(canvas,W,H,ground,mapView){
  function gradient(y,to,colors){
   let q=g.createLinearGradient(0,y,0,to);colors.forEach(([at,col])=>q.addColorStop(at,col));r(q,0,y,W,to-y)
  }
- let base=Math.round(ground*.81),mx=Math.round(W*(mapView ? .77 : .605)),my=Math.round(ground*(mapView ? .27 : .32)),rad=Math.max(9,Math.round(ground*.08));
+ let base=Math.round(ground*.81),mx=Math.round(W*(mapView ? .77 : .605)),my=Math.round(ground*(mapView==='home' ? .6 : mapView ? .27 : .32)),rad=Math.max(9,Math.round(ground*.08));
  gradient(0,ground,[[0,'#101334'],[.14,'#25265b'],[.37,'#57488b'],[.55,'#ab6096'],[.7,'#ff917e'],[.81,'#ffcc89'],[1,'#885780']]);
  let halo=g.createRadialGradient(mx,my,rad/2,mx,my,rad*5);
  halo.addColorStop(0,'#ffc8aa5c');halo.addColorStop(1,'#ffcc9a00');r(halo,0,0,W,ground);
@@ -1116,7 +1355,7 @@ function paintView(canvas,W,H,ground,mapView){
  gradient(base,ground,[[0,'#ffac88'],[.48,'#b47199'],[1,'#694f80']]);
  for(let i=0;i<W;i++){let x=n(W);r(Math.abs(x-mx)<22?'#ffdc9f':'#774f8099',x,base+n(ground-base),n(14))}
  // 丘の上の城
- let cx=Math.round(W*.364),cy=Math.round(ground*.62),dark='#353163',wall='#53447b';
+ let cx=Math.round(W*(mapView==='home' ? .24:.364)),cy=Math.round(ground*.62),dark='#353163',wall='#53447b';
  function tower(x,y,w,h,flag){
    r(dark,x-w,y,2*w+1,h);r(wall,x+1,y,w,h);
    r(dark,x-w-1,y,2*w+3,3);r('#bd7090',x+w,y,2,3);
@@ -1320,10 +1559,10 @@ function resizeAtlas(){
  drawRoads()
 }
 function describe(n){
- if(n.kind==='heal')return 'HPを最大'+RUN.rest+'回復';
- if(n.kind==='loot')return '3本から選んで装備';
+ if(n.kind==='heal')return 'HP＋'+RUN.rest+'・道具';
+ if(n.kind==='loot')return '武器3択・道具';
  if(n.kind==='boss')return n.group[0].name+'と決戦';
- return n.kind==='elite'?'上質な武器「'+n.prize.name+'」':('敵'+n.group.length+'体 ・ 勝利でHP＋'+RUN.supply)
+ return n.kind==='elite'?'必ずドロップ':('HP＋'+RUN.supply+'・ドロップ'+Math.round(BALANCE.dropRate*100)+'%')
 }
 function openMap(note=''){
  const {nodes,at,columns}=run.map;
@@ -1342,7 +1581,7 @@ function openMap(note=''){
    }).join('');
    [...choices.children].forEach(b=>b.onclick=()=>chooseNode(nodes[+b.dataset.id]))
  }else{
-   choices.innerHTML='<button class="subtle" id="resume">'+(phase==='play'?'戦闘':'武器選択')+'に戻る</button>';
+   choices.innerHTML='<button class="subtle" id="resume">'+(phase==='play'?'戦闘':'戦利品')+'に戻る</button>';
    $('resume').onclick=()=>atlas.close()
  }
  for(const el of [$('key'),choices,$('mapHealth')])paintIcons(el);
@@ -1365,64 +1604,93 @@ $('mapBook').onclick=bookScreen;
 $('mapTune').onclick=()=>{$('settings').onclick()};
 new ResizeObserver(resizeAtlas).observe(pan);
 function mapStep(note){
- phase='map';run.pending=null;run.draft=null;run.swapWeapon=null;
+ phase='map';
  if(panel.open)panel.close();
  render();openMap(note)
 }
-function chooseNode(node){
- if(!accessible(node)||!atlas.open)return;
- tone(540,.13,750);
- if(node.kind==='elite'){
-   // 武器確認で戻った場合は同じ候補と現在地を保つ。
-   run.pending=node;atlas.close();swapScreen(node.prize,true);return
- }
- if(!advance(node))return;
+// 同種の道具は1個まで。手持ちにない種類を優先する。
+function randomGood(){
+ const available=GOODS.flatMap((_,i)=>hero.items[i]?[]:[i]);
+ return available.length?available[randInt(available.length)]:randInt(GOODS.length)
+}
+function dropFor(e){
+ const elite=run.map.at.kind==='elite';
+ if(!elite&&Math.random()>=BALANCE.dropRate)return null;
+ const zone=run.map.at.zone;
+ const types=zone===0?BALANCE.firstAreaTypes:STARTERS.map((_,i)=>i);
+ return Math.random()<BALANCE.weaponChance
+   ?rollWeapon(zone,types[randInt(types.length)],elite):randomGood()
+}
+function goodInfo(i){
+ const g=GOODS[i];
+ return '<div class="item">'+icon(g.art)+'<div><strong>'+g.name+'</strong><small>'+effectText(i)+'　使用時に1ターン消費</small></div></div>'
+}
+// 拾うまで戦闘の進行を止める。ドロップ1個と宝箱の3択で同じ所持上限を使う。
+function offerLoot(offers,source){
+ const goods=typeof offers[0]==='number',info=goods?goodInfo:weaponInfo;
+ const owned=goods?hero.items.flatMap((n,i)=>n?[i]:[]):loadout;
+ const capacity=goods?itemSlots():weaponSlots();
+ const label=goods?'道具':'武器',full=owned.length>=capacity;
+ const duplicate=goods&&!!hero.items[offers[0]];
+ const blocked=!capacity||duplicate;
+ const previous=phase;
+ return new Promise(resolve=>{
+   let done=false;
+   const finishOffer=(loot,slot)=>{
+     if(done)return;
+     done=true;
+     if(loot!==null){
+       if(goods){
+         if(slot!==undefined)hero.items[owned[slot]]=0;
+         hero.items[loot]=1
+       }else equip(loot,slot??owned.length);
+       drawBag();tone(830,.17,1260)
+     }
+     panel.close();phase=previous;render();resolve()
+   };
+   function swap(loot){
+     const rows=owned.map((old,i)=>'<button class="choice" data-slot="'+i+'">'+info(old)+'<span class="pickMark">'+(!goods&&hero.weapon===i?'装備中':'枠 '+(i+1))+' ›</span></button>').join('');
+     showPanel('swap',source,'手放す'+label+'を選択','<section class="found">'+info(loot)+'</section>'+
+       '<p class="hint">下から選んだ'+label+'と入れ替えます。</p><div class="rows">'+rows+'</div><button id="back" class="subtle">戻る</button>');
+     panel.querySelectorAll('[data-slot]').forEach((b,i)=>b.onclick=()=>finishOffer(loot,i));
+     $('back').onclick=pick
+   }
+   function pick(){
+     const multi=offers.length>1;
+     const hint=!capacity?'ショップで道具枠を解放すると拾えます。':duplicate?'同じ道具は1個までです。':
+       full?'満杯です。拾うと入れ替え先を選べます。':goods?'空き枠に入ります。':'拾うと自動で装備します。';
+     const choices=offers.map((loot,i)=>'<button class="choice" data-pick="'+i+'" '+(blocked?'disabled':'')+'>'+info(loot)+
+       '<span class="pickMark">'+(blocked?'所持不可':full?'拾う・交換 ›':'拾う ›')+'</span></button>').join('');
+     showPanel('draft',source,multi?'武器をひとつ選ぶ':label+'を発見',
+       '<div class="foundItem">'+label+'枠　'+owned.length+' / '+capacity+'</div><p class="hint">'+hint+'</p>'+
+       '<div class="rows">'+choices+'</div><button id="pass" class="subtle">'+(multi?'すべて見送る':'捨てる')+'</button>');
+     panel.querySelectorAll('[data-pick]').forEach((b,i)=>b.onclick=()=>{if(!blocked)full?swap(offers[i]):finishOffer(offers[i])});
+     $('pass').onclick=()=>finishOffer(null)
+   }
+   pick()
+ })
+}
+async function chooseNode(node){
+ if(!atlas.open||!advance(node))return;
+ tone(540,.13,750);atlas.close();
  if(node.kind==='heal'){
    const gain=Math.min(RUN.rest,hero.maxHP-hero.hp);hero.hp+=gain;
-   tone(780,.22,990);
-   mapStep('HP +'+gain+'　次の行き先を選択')
+   tone(780,.22,990);await offerLoot([randomGood()],'休息　HP +'+gain);mapStep('HP +'+gain)
  }else if(node.kind==='loot'){
-   atlas.close();run.draft=node.offers;draftScreen()
+   await offerLoot(node.offers,'星の宝箱');
+   await offerLoot([randomGood()],'星の宝箱　追加の道具');mapStep('宝箱を開けた')
  }else{
-   atlas.close();startWave(node.fight-1,node.group,false)
+   const hard=node.kind==='elite';
+   if(hard)run.hard++;
+   if(node.group[0].boss)run.keepers++;
+   startWave(node.fight-1,node.group,hard)
  }
-}
-function acceptElite(){
- const node=run.pending;
- if(phase!=='swap'||!node||node.kind!=='elite')return;
- phase='map';
- if(!advance(node))return;
- run.pending=null;run.hard++;panel.close();
- startWave(node.fight-1,node.group,true)
 }
 function checkpoint(){
  tone(494,.24);tone(740,.33,740,'triangle',.12);
- const gain=run.map.at.kind==='battle'?Math.min(hero.maxHP-hero.hp,RUN.supply):0;
+ const gain=run.map.at.kind==='elite'?0:Math.min(hero.maxHP-hero.hp,RUN.supply);
  hero.hp+=gain;
  mapStep('第'+run.cleared+'戦 突破'+(gain?'　HP +'+gain:''))
-}
-function draftScreen(){
- const offers=run.draft.map((w,i)=>'<button class="choice" data-pick="'+i+'">'+weaponInfo(w)+'<span class="pickMark">'+(known.has(w.name)?'›':'未登録 ›')+'</span></button>').join('');
- showPanel('draft','第 '+run.cleared+' 戦 突破　◆　星の宝箱','武器をひとつ選ぶ',
- '<p class="hint">選んだ武器を今の装備と交換すると図鑑に登録されます。</p><div class="rows">'+offers+'</div><button id="pass" class="subtle">受け取らずに進む</button>');
- panel.querySelectorAll('[data-pick]').forEach((b,i)=>b.onclick=()=>swapScreen(run.draft[i],false));
- $('pass').onclick=()=>mapStep('武器を見送った')
-}
-function swapScreen(w,hard){
- run.swapWeapon=w;
- const cards=loadout.map((old,i)=>'<button class="choice current" data-slot="'+i+'"><span class="pickMark">' + (i===hero.weapon?'選択中':'枠 '+(i+1))+' ›</span>'+weaponInfo(old)+'</button>').join('');
- showPanel('swap',hard?'強敵の道　◆　上質な武器':'星の宝箱　◆　装備の交換',
-   hard?'装備して強敵に挑む':'入れ替える武器を選ぶ',
-   '<section class="found">'+weaponInfo(w)+'</section>'+
-   '<p class="hint">下の装備を選ぶと交換します。元の武器は失われます。</p>'+
-   '<div class="rows">'+cards+'</div><div class="bottomRow"><button id="back" class="subtle">戻る</button>'+
-   (hard?'<button id="noSwap" class="subtle">交換せず強敵に挑む</button>':'')+'</div>');
- panel.querySelectorAll('[data-slot]').forEach((b,i)=>b.onclick=()=>{
-   equip(w,i);drawBag();render();tone(830,.17,1260);
-   if(hard)acceptElite();else mapStep(w.name+'を装備')
- });
- $('back').onclick=hard?()=>mapStep():draftScreen;
- if(hard)$('noSwap').onclick=acceptElite
 }
 function bookScreen(){
  const list=NAMES.map((names,i)=>'<section class="shelf"><h3>'+TYPES[i]+'</h3><div>'+names.map((n,j)=>{
@@ -1432,7 +1700,7 @@ function bookScreen(){
  const equipList=phase!=='end'?'<section class="worn"><h3>装備中の武器</h3>'+loadout.map((w,i)=>weaponInfo(w)).join('')+'</section>':'';
  const book=$('catalog');
  book.innerHTML='<button id="bookX" aria-label="図鑑を閉じる">×</button><div class="eyebrow">星環の迷宮</div><h2>武器図鑑　'+known.size+' / '+NAMES.flat().length+'</h2>'+
- '<p class="perk">次の旅の最大HP　'+RULE.hp+' + '+bonus()+'</p>'+
+ '<p class="perk">次の旅の最大HP　'+startingHP()+'</p>'+
  '<p class="hint">初めて装備した武器を登録。3種ごとに最大HP +2、上限 +12。<br>ラン終了時に武器は失われます。'+(!canSave?'<br>保存できないため、このページ内のみ有効です。':'')+'</p>'+
  list+equipList+'<button class="confirm" id="closeBook">閉じる</button>';
  paintIcons(book);book.showModal();book.scrollTop=0;
@@ -1440,48 +1708,66 @@ function bookScreen(){
 }
 $('book').onclick=bookScreen;$('records').onclick=bookScreen;
 function runSummary(win){
- const elapsed=Math.floor((performance.now()-run.started)/1000);
+ if(run.paid)return;
+ const elapsed=Math.floor((performance.now()-run.started)/1000),zone=run.map.at.zone;
+ const rate=BALANCE.payout,final=run.map.at.kind==='boss';
+ const earned=rate.base+run.kills*rate.kill+run.cleared*rate.clear+zone*rate.zone+
+   run.keepers*rate.keeper+(final?rate.boss:0)+(win?rate.victory:0);
+ run.paid=true;
+ progress.shards+=earned;saveProgress();
  $('result').querySelector('p').textContent=win?'星環の迷宮　全'+RUN.floors+'戦クリア！':'第'+(round+1)+'戦で力尽きた…';
- $('summary').innerHTML='<div class="score"><span>踏破</span><b>'+run.cleared+' / '+RUN.floors+' 戦</b><span>強敵の道</span><b>'+run.hard+' 回</b><span>行動数</span><b>'+run.turns+' 回</b><span>経過時間</span><b>'+Math.floor(elapsed/60)+'分'+elapsed%60+'秒</b><span>新たな登録</span><b>'+ (known.size-run.initial)+' 種</b></div>'+
- '<p class="hint">今回の武器は失われました。<br>次の旅の最大HP　'+(RULE.hp+bonus())+(!canSave?'<br>図鑑はこのページ内のみ有効です。':'')+'</p>';
- loadout=[];run.draft=null;run.pending=null;run.swapWeapon=null;run.map=null
+ const stats=[['到達エリア',ZONES[zone]],['踏破',run.cleared+' / '+RUN.floors+' 戦'],['撃破数',run.kills+' 体'],
+   ['ボス到達',run.keepers+' 回'+(final?'（最終含む）':'')],['強敵の道',run.hard+' 回'],['行動数',run.turns+' 回'],
+   ['経過時間',Math.floor(elapsed/60)+'分'+elapsed%60+'秒'],['新たな登録',(known.size-run.initial)+' 種']];
+ $('summary').innerHTML='<div class="pay">'+icon('shard')+'星の欠片 <strong>+'+earned+'</strong><small>所持 '+progress.shards+'</small></div>'+
+   '<div class="score">'+stats.map(([k,v])=>'<span>'+k+'</span><b>'+v+'</b>').join('')+'</div>'+
+   '<p class="hint">武器と道具はラン終了時に失われます。<br>次の旅の最大HP　'+startingHP()+(!persistent||!canSave?'<br>この環境では保存が制限されています。':'')+'</p>';
+ paintIcons($('summary'));
+ loadout=[];hero.items.fill(0);run.map=null
 }
 function drawBag(){
- $('weapons').innerHTML=loadout.map((w,i)=>
+ const locked=(cls,name)=>'<button class="'+cls+' empty sealed" disabled aria-label="'+name+'枠 未解放"><i></i>'+name+'枠</button>';
+ const empty=(cls,name)=>'<button class="'+cls+' empty" disabled aria-label="'+name+'の空き枠"><span>＋</span>'+name+'</button>';
+ $('weapons').innerHTML=Array.from({length:4},(_,i)=>loadout[i]).map((w,i)=>i>=weaponSlots()?locked('weapon','武器'):!w?empty('weapon','武器'):
    '<button class="weapon" aria-label="'+w.name+' '+weaponStats(w)+'" title="'+weaponStats(w)+'">'+
    '<b class="tag">AP '+w.ap+'</b><span class="art">'+icon(w.art,w.hue)+'</span><strong>'+(w.rare?'★':'')+w.name+'</strong>'+
    '<span class="numbers"><span>火力 <b>'+w.atk+'</b></span><span>ピヨ <b>'+w.stun+'</b></span></span></button>').join('');
- $('supplies').innerHTML=GOODS.map((g,i)=>'<button class="use" title="'+g.name+'　'+effectText(i)+' ／ 1ターン">'+icon(g.art)+
-  '<span>'+g.name+'<small>'+effectText(i)+'</small></span><b></b></button>').join('');
+ const slots=hero.items.flatMap((n,i)=>n?[i]:[]);
+ $('supplies').innerHTML=Array.from({length:4},(_,slot)=>{
+   if(slot>=itemSlots())return locked('use','道具');
+   if(slot>=slots.length)return empty('use','道具');
+   const i=slots[slot],g=GOODS[i];
+   return '<button class="use" data-good="'+i+'" title="'+g.name+'　'+effectText(i)+' ／ 1ターン">'+icon(g.art)+
+  '<span>'+g.name+'<small>'+effectText(i)+'</small></span><b>×1</b></button>'
+ }).join('');
  paintIcons($('bag'));
  [...$('weapons').children].forEach((b,i)=>b.onclick=()=>{
-   if(phase!=='play')return;
+   if(phase!=='play'||!loadout[i])return;
    hero.weapon=i;tone(510,.075,720);render()
  });
- [...$('supplies').children].forEach((b,i)=>b.onclick=()=>action('item',i));
+ $('supplies').querySelectorAll('[data-good]').forEach(b=>b.onclick=()=>action('item',+b.dataset.good));
 }
 function targetEnemy(){
  return selected?.hp?selected:enemies.filter(e=>e.hp).sort((a,b)=>a.left-b.left)[0]
 }
 function render(){
  if(!loadout.length)return;
- const ready=phase==='play',busy=phase==='busy',w=loadout[hero.weapon],aim=targetEnemy();
+ const ready=phase==='play',w=loadout[hero.weapon],aim=targetEnemy();
  $('health').textContent=hero.hp;$('power').textContent=hero.ap;
  $('hp').style.width=hero.hp/hero.maxHP*100+'%';
  [...$('ap').children].forEach((x,i)=>x.classList.toggle('full',i<hero.ap));
  [...$('weapons').children].forEach((b,i)=>{
+   if(!loadout[i])return;
    b.disabled=!ready;b.setAttribute('aria-pressed',i===hero.weapon);
    b.classList.toggle('poor',hero.ap<loadout[i].ap)
  });
- [...$('supplies').children].forEach((b,i)=>{
-   b.disabled=!ready||!hero.items[i]||(i===2&&!!aim?.stunned);
-   b.classList.toggle('spent',!hero.items[i]);
-   b.lastElementChild.textContent='×'+hero.items[i]
+ $('supplies').querySelectorAll('[data-good]').forEach(b=>{
+   b.disabled=!ready||(+b.dataset.good===2&&!!aim?.stunned)
  });
- $('hud').classList.toggle('guarding',busy);
- $('meat').hidden=$('strike').hidden=busy;
- $('guard').hidden=!busy;$('guard').disabled=!attack;
- $('guardCue').textContent=attack?'盾の輪が重なったら押す':'攻撃に備えよう';
+
+ // 敵の着弾判定が有効な間だけ右列をガードに切り替える。
+ $('strike').hidden=$('meat').hidden=!!attack;
+ $('guard').hidden=$('guard').disabled=!attack;
  $('meat').disabled=!ready;
  $('strike').classList.toggle('powered',hero.boost>1);
  $('strike').disabled=!ready||hero.ap<w.ap;
@@ -1620,13 +1906,17 @@ async function playerStrike(e,wins,special){
  const retreat=scaledTime(230,wins);
  knight.animate([{translate:dx+'px -6px'},{translate:'0'}],{duration:retreat,easing:'ease-out'});
  if(!e.hp){
-   addAP(RULE.killAP);if(selected===e)selected=null;
+   run.kills++;addAP(RULE.killAP);if(selected===e)selected=null;
    e.el.animate([{opacity:1},{opacity:0,translate:'0 -18px'}],{duration:270,fill:'forwards'})
  }
  render();
  await sleep(parried?retreat+40:Math.max(290,scaledTime(390,wins)));
  e.el.classList.remove('deflect');
- if(!e.hp)e.el.hidden=true;
+ if(!e.hp){
+   e.el.hidden=true;
+   const drop=dropFor(e);
+   if(drop!==null)await offerLoot([drop],e.name+' を撃破')
+ }
  return parried
 }
 // 応酬ごとに騎士のパリィ成功だけを数える。5回目は防御不能で必ず終了。
@@ -1656,7 +1946,7 @@ async function action(kind,i){
    let text='AP +'+RULE.meatAP;
    if(meat)addAP(RULE.meatAP);
    else{
-     hero.items[i]--;
+     hero.items[i]--;drawBag();
      const value=GOODS[i].value;text=i===2?'閃光玉':effectText(i);
      if(i===0)hero.hp=Math.min(hero.maxHP,hero.hp+value);
      if(i===1)addAP(value);
@@ -1742,7 +2032,7 @@ async function enemyStrike(e,wins,counter){
        landed=true;burst(pivot,gold);tone(145,.13,44,'square');
        $('shieldArt').animate([{filter:'brightness(2.5)'},{filter:'brightness(1)'}],125)
      }
-     // 着弾後のJUST、失敗入力も拾う。猶予中も判定境界は変えない。
+     // 着弾後のMIRACLEと範囲外の遅い入力も誤差ログに残す。
      if(elapsed>=duration+(attack.dt===null?timing.just+65:0))done();
      else requestAnimationFrame(frame)
    }
@@ -1755,7 +2045,7 @@ async function enemyStrike(e,wins,counter){
  const reward=riposte?'HP +'+RULE.heal+(special?'　必殺・全AP消費':'　AP全回復'):'HP −'+loss+(verdict==='JUST'?'　AP +'+RULE.justAP:'');
  const delta=dt===null?'入力なし':signed(dt)+'ms';
  recordGuard(e,counter,duration,verdict,delta,reward);
- pop(pivot,verdict,color,delta+'　'+reward);
+ pop(pivot,verdict==='MISS'?'失敗':verdict==='GUARD'?'ガード':verdict,color,delta+'　'+reward);
  if(riposte||verdict==='JUST'){
    tone(784,.28);tone(1175,.3,1175,'triangle',.08);
    if(riposte)tone(1568,.5,1568,'triangle',.17)
@@ -1792,7 +2082,7 @@ function showTiming(){
  $('miracle').value=timing.miracle;$('just').value=timing.just;
  $('timeOut').textContent=$('speed').value+' ms';
  $('mirOut').textContent='±'+timing.miracle+' ms';
- $('justOut').textContent='±'+timing.just+' ms'
+ $('justOut').textContent='−'+timing.just+'〜−'+(timing.miracle+1)+' ms'
 }
 $('enemyParry').oninput=e=>{timing.parry=+e.target.value;showParry();render()};
 $('nativeParry').onclick=()=>{timing.parry=null;showParry();render()};
@@ -1853,16 +2143,97 @@ function openTuning(i){
 $('settings').onclick=()=>openTuning(0);
 $('lastLog').onclick=()=>openTuning(3);
 $('tuning').onclose=()=>{
- if(phase==='draft')draftScreen();
- if(phase==='swap')swapScreen(run.swapWeapon,!!run.pending)
+ if(phase==='play')render()
 };
 
 $('speed').oninput=e=>{timing.motion=+e.target.value;showTiming()};
 $('miracle').oninput=e=>{timing.miracle=+e.target.value;timing.just=Math.max(timing.just,timing.miracle+1);showTiming()};
 $('just').oninput=e=>{timing.just=+e.target.value;timing.miracle=Math.min(timing.miracle,timing.just-1);showTiming()};
 $('ap').innerHTML='<i></i>'.repeat(RULE.maxAP);
-reset();landscape();bob($('bodyArt'),1470);requestAnimationFrame(atmosphere);
-new ResizeObserver(landscape).observe($('game'));
+// 購入した段階を初期値として反映。以後の微調整は従来どおりパネルから行う。
+function applyDefaults(key){
+ if(!key||key==='parry'){
+   timing.miracle=RULE.miracle+boost('parry');
+   timing.just=Math.max(timing.just,timing.miracle+1)
+ }
+ for(const f of fields){
+   if(f.obj===RULE&&f.key==='meatAP'&&(!key||key==='meat')){
+     f.original=standardMeat+boost('meat')
+   }else if(f.key==='initial'&&(!key||key==='supplies')){
+     f.original=Number(UP.supplies.order.slice(0,progress.levels.supplies).includes(GOODS.indexOf(f.obj)))
+   }else continue;
+   $(f.id).value=f.obj[f.key]=f.original
+ }
+}
+function showBalance(){
+ $('balance').textContent=$('shopMoney').textContent=progress.shards;
+ $('saveNotice').hidden=persistent
+}
+function titleScreen(){
+ phase='title';showBalance();
+ $('home').showModal();$('home').focus({preventScroll:true});drawCover()
+}
+function drawCover(){
+ if(!$('home').open)return;
+ const w=$('cover').clientWidth,h=$('cover').clientHeight;
+ const unit=Math.max(1.65,Math.min(w/238,h/320));
+ const height=Math.ceil(h/unit);
+ paintView($('sunset'),Math.ceil(w/unit),height,Math.round(height*.655),'home')
+}
+function upgradeLabel(k,n){
+ const value=n*UP[k].step;
+ switch(k){
+  case 'weaponSlots':return (n+1)+'枠';
+  case 'itemSlots':return n+'枠';
+  case 'hp':return 'HP '+(RULE.hp+bonus()+value);
+  case 'ap':return 'AP '+Math.min(RULE.maxAP,RULE.ap+value);
+  case 'blade':return '火力 '+swordPower(n);
+  case 'meat':return 'AP +'+(standardMeat+value);
+  case 'parry':return '±'+(RULE.miracle+value)+'ms';
+  case 'supplies':return n+'個'
+ }
+}
+function showStore(note){
+ showBalance();
+ $('purchaseNote').textContent=persistent?(note||'購入した強化は次のランからずっと有効です。'):'保存できないため、強化はこのページ内のみ有効です。';
+ $('products').innerHTML=Object.entries(UP).map(([k,d])=>{
+   const n=progress.levels[k],max=n===d.prices.length,cost=d.prices[n];
+   let effect=upgradeLabel(k,n)+(max?'':' → '+upgradeLabel(k,n+1));
+   const needsSlot=k==='supplies'&&!max&&n>=itemSlots();
+   if(needsSlot)effect='先に道具枠を'+(n+1)+'枠に強化';
+   else if(k==='supplies')effect+=max?'　出発時に所持':'　次は'+GOODS[d.order[n]].name;
+   if(k==='parry')effect='MIRACLE '+effect;
+   const tiers=d.prices.map((_,i)=>'<i class="'+(i<n?'lit':'')+'"></i>').join('');
+   return '<div class="product">'+icon(d.art)+'<div><strong>'+d.name+'</strong><span class="tiers">'+tiers+'</span><small>'+effect+'</small></div>'+
+     '<button data-up="'+k+'" aria-label="'+d.name+(max?' 最大':'を購入　星の欠片 '+cost)+'" '+(max||needsSlot||progress.shards<cost?'disabled':'')+'>'+
+     (max?'最大':icon('shard')+cost)+'</button></div>'
+ }).join('');
+ paintIcons($('products'));
+ $('products').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>buyUpgrade(b.dataset.up))
+}
+function buyUpgrade(k){
+ if(!$('store').open||!Object.hasOwn(UP,k))return;
+ const d=UP[k],n=progress.levels[k],cost=d.prices[n];
+ if(cost===undefined||progress.shards<cost||(k==='supplies'&&n>=itemSlots()))return;
+ progress.shards-=cost;progress.levels[k]++;
+ saveProgress();applyDefaults(k);tone(610,.22,1180);
+ showStore(d.name+'を強化しました　'+upgradeLabel(k,n+1))
+}
+$('home').oncancel=e=>e.preventDefault();
+$('begin').onclick=()=>{$('home').close();tone(495,.23,990);reset()};
+$('visit').onclick=()=>{showStore();$('store').showModal();$('store').scrollTop=0};
+$('leaveShop').onclick=()=>$('store').close();
+$('clearData').onclick=()=>$('erase').showModal();
+$('cancelClear').onclick=()=>$('erase').close();
+$('doClear').onclick=()=>{
+ progress=emptyProgress();saveProgress();applyDefaults();
+ $('erase').close();showStore('通貨と購入状態をリセットしました。')
+};
+$('returnHome').onclick=()=>{$('result').close();titleScreen()};
+new ResizeObserver(drawCover).observe($('cover'));
+applyDefaults();titleScreen();landscape();bob($('bodyArt'),1470);requestAnimationFrame(atmosphere);
+$('launchHelp').remove();
+new ResizeObserver(landscape).observe($('field'));
 </script>
 </body>
 </html>
