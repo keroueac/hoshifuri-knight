@@ -810,6 +810,9 @@ dialog.box::backdrop{background:#09091ed6}
 @keyframes fillHold{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #castHint[hidden]{display:none}#meat #castHint{font-size:clamp(10px,2.75vw,13px);color:#fff4ae;white-space:nowrap;letter-spacing:0}
 #hero.ward #buckler:before{content:"";inset:-12%;position:absolute;background:#67faff90;clip-path:polygon(50% 0,97% 24%,97% 75%,50% 100%,3% 75%,3% 24%)}
+/* ルナのガードは盾ではなく魔法のウォール。敵の攻撃中と入力直後に壁が立つ。 */
+#hero[data-actor=luna].aiming #buckler:before,#hero[data-actor=luna].wallUp #buckler:before{content:"";position:absolute;inset:-58% -38%;background:linear-gradient(160deg,#8ff4ff66,#2b6cff38 55%,#66e7ff55);clip-path:polygon(50% 0,96% 16%,96% 78%,50% 100%,4% 78%,4% 16%);box-shadow:inset 0 0 18px #8ff4ff;filter:drop-shadow(0 0 7px #66e7ff)}
+.magicBolt{position:absolute;width:34px;aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:8;translate:-50% -50%;background:radial-gradient(circle,#fff 0 18%,#8ff4ff 38%,#2b6cff88 62%,transparent 72%);filter:drop-shadow(0 0 9px #66e7ff)}
 @media(max-height:690px),(min-width:701px){#meat:has(#castHint:not([hidden])) canvas{display:none}#meat:has(#castHint:not([hidden])) span{font-size:18px}#meat #castHint{margin-top:1px}}
 
 #hero.praying #boots{filter:drop-shadow(0 0 6px #67ffbd)}
@@ -862,8 +865,8 @@ dialog.box::backdrop{background:#09091ed6}
 </section>
 <section id="hud" aria-label="バトル操作">
  <div id="actions">
-   <button class="action" id="strike"><canvas id="blade"></canvas><span>攻撃<small id="price"></small></span></button>
-   <button class="action" hidden id="guard"><canvas id="guardArt" data-art="shield"></canvas><span><b>ガード</b><small id="guardCue">輪が重なったら</small></span></button>
+   <button class="action" id="strike"><canvas id="blade"></canvas><span><b id="strikeLabel">攻撃</b><small id="price"></small></span></button>
+   <button class="action" hidden id="guard"><canvas id="guardArt" data-art="shield"></canvas><span><b id="guardLabel">ガード</b><small id="guardCue">輪が重なったら</small></span></button>
    <button class="action" id="meat"><canvas data-art="meat"></canvas><span><b id="meatTitle">肉</b><small id="ration"></small><small id="castHint" hidden></small></span></button>
  </div>
  <div id="bag" aria-label="アイテム欄">
@@ -962,7 +965,7 @@ dialog.box::backdrop{background:#09091ed6}
  <input id="enemyParry" type="range" min="0" max="100" step="1" aria-describedby="parryHint">
  <p class="hint" id="parryHint"></p>
  <button type="button" class="subtle" id="nativeParry">敵ごとのパリィ率に戻す</button>
- <p class="hint">判定は着弾前から通常ガード→JUST→MIRACLEの順に狭くなります。通常ガードより早い入力も、MIRACLEの範囲を過ぎた遅い入力も失敗で、被ダメージが1.5倍になります。MIRACLEで自動反撃。成功時にAPが満タンなら全消費して必殺技。応酬中の5回目は必中です。</p>
+ <p class="hint">判定は着弾前から通常ガード→JUST→MIRACLEの順に狭くなります。通常ガードより早い入力も、MIRACLEの範囲を過ぎた遅い入力も失敗で、被ダメージが1.5倍になります。MIRACLEで自動反撃。成功時にAPが満タンなら全消費して必殺技。応酬中の5回目は必中です。ルナは杖の遠距離魔法で全体攻撃し、ガードは魔法のウォール。ガルドは通常・JUSTがなく、MIRACLEのみ成功します。</p>
 </div>
 </section>
 <section class="pane" hidden>
@@ -1019,10 +1022,11 @@ const GOODS=[
  {name:'力の薬',art:'boost',value:2,initial:0,unit:'火力 ×'}
 ];
 const CHARGE={max:3,damage:.20,stun:5};
+const MAGE={splash:.7}; // ルナの全体魔法：対象以外への威力倍率
 const HEROES={
  knight:{name:'星降りの騎士',hp:RULE.hp,info:'剣で出発。攻守をこなす星の騎士。'},
- luna:{name:'ルナ',hp:180,just:4,cost:50,area:2,type:0,weapon:'月欠けの短剣',atk:16,stun:8,info:'双月の剣士。短剣で出発。JUSTでAP＋4。'},
- gardo:{name:'ガルド',hp:240,cost:80,area:3,type:2,weapon:'錆びた戦斧',atk:30,stun:22,meatPenalty:1,info:'通常ガードで蓄力。斧・大槌で全消費し威力＋20％／段。肉の回復−1。'}
+ luna:{name:'ルナ',hp:180,just:4,cost:50,area:2,type:0,mage:true,weapon:'月詠みの杖',art:'staff',ap:3,atk:20,stun:8,crit:.12,info:'杖の魔法使い。敵を叩かず、遠距離魔法で全体攻撃（対象以外は威力7割）。ガードは魔法のウォール。JUSTでAP＋4。'},
+ gardo:{name:'ガルド',hp:240,cost:80,area:3,type:2,miracleOnly:true,weapon:'錆びた戦斧',atk:46,stun:22,meatPenalty:1,info:'攻撃力が高い代わりに、ガードはMIRACLEのみ。通常・JUSTはなく、外すと被弾。肉の回復−1。'}
 };
 const HOLD={threshold:350,delay:100};
 const SPELLS={
@@ -1117,7 +1121,7 @@ function starterSword(){
  const a=HEROES[progress.actor];
  if(a.weapon){
    const base=STARTERS[a.type];
-   return {name:a.weapon,art:base.art,get ap(){return base.ap},atk:a.atk+boost('blade'),stun:a.stun,crit:base.crit}
+   return {name:a.weapon,art:a.art||base.art,get ap(){return a.ap??base.ap},atk:a.atk+boost('blade'),stun:a.stun,crit:a.crit??base.crit}
  }
  const base=STARTERS[1];
  return {name:BALANCE.starterNames[progress.levels.blade],art:base.art,
@@ -1223,10 +1227,11 @@ function moveLabel(e,move){
 function tactic(e){
  if(!e||e.stunned)return '';
  const move=nextMove(e);
- if(move.role==='armor')return '守備型には斧・大槌・必殺技が有効';
+ const miracleOnly=HEROES[hero.actor].miracleOnly;
+ if(move.role==='armor')return HEROES[hero.actor].mage?'守備型には必殺技が有効':'守備型には斧・大槌・必殺技が有効';
  if(move.pierce)return '星砕きはMIRACLE以外すべて貫通！';
- if(move.guardDrain)return 'JUST以上でAP吸収を防げる';
- if(move.drain)return 'ガード成功でAP減少を防げる';
+ if(move.guardDrain)return miracleOnly?'MIRACLEでAP吸収を防げる':'JUST以上でAP吸収を防げる';
+ if(move.drain)return miracleOnly?'MIRACLEでAP減少を防げる':'ガード成功でAP減少を防げる';
  if(move.role==='nova')return '大技に注意！ 盾のリングを狙おう';
  return ''
 }
@@ -1345,8 +1350,9 @@ function enemyDefense(e,wins){
  // パリィ反撃を防げるのはパリィのみ。
  return !wins&&roll<p+e.guardRate?'GUARD':'HIT'
 }
-function grade(dt,t){
+function grade(dt,t,actor){
  if(Math.abs(dt)<=t.miracle)return 'MIRACLE';
+ if(HEROES[actor]?.miracleOnly)return 'MISS'; // ガルドは通常・JUSTがなく、外せば被弾
  if(dt>=-t.just && dt< -t.miracle)return 'JUST';
  if(dt>=-(t.normal??RULE.normal) && dt< -t.just)return 'GUARD';
  return 'MISS'; // 早すぎ（通常ガードより前）も遅すぎ（MIRACLEの後）も失敗＝大ダメージ
@@ -1480,8 +1486,13 @@ function knightArt(c,part){
 }
 // 剣先から手首までを別レイヤーにして、装備した武器を振る。
 function drawHand(c,kind){
- const {g,p,r,line,shine}=brush(c,64,60);
- if(kind==='sword'||kind==='daggers'){
+ const {g,p,r,line,shine,oval}=brush(c,64,60);
+ if(kind==='staff'){
+   // 杖を斜めに構える。先端の三日月と宝珠から魔法を放つ。
+   line(ink,21,47,7,15,4);line(bronze,21,47,7,15,3);line(gold,20,46,8,17,1);
+   oval('#66e7ff',7,11,6,6);g.globalCompositeOperation='destination-out';oval('#000',10,9,5,5);g.globalCompositeOperation='source-over';
+   oval(sun,12,15,3,3);r(white,11,14,2,2);shine(4,6,2,white);shine(15,11,2,'#8ff4ff')
+ }else if(kind==='sword'||kind==='daggers'){
    const short=kind==='daggers',tip=short?28:19;
    p(ink,2,tip,8,tip+3,20,40,15,45,2,tip+7);
    p(short?'#24cebc':steel,3,tip+2,7,tip+4,19,40,16,43,3,tip+7);
@@ -1894,7 +1905,7 @@ function traveler(c,id,portrait=false){
  outline(c);
  if(portrait){
    const layer=document.createElement('canvas');knightArt(layer,'sabatons');g.globalCompositeOperation='destination-over';g.drawImage(layer,0,0);g.globalCompositeOperation='source-over';
-   drawHand(layer,STARTERS[HEROES[id].type].art);g.drawImage(layer,0,0);crest(layer,id);g.drawImage(layer,36,28,26,26)
+   drawHand(layer,HEROES[id].art||STARTERS[HEROES[id].type].art);g.drawImage(layer,0,0);crest(layer,id);g.drawImage(layer,36,28,26,26)
  }
 }
 function crest(c,id){
@@ -1922,6 +1933,11 @@ function art(c,k,zone=0){
  if(MONSTER_SIZES[k])return monsterArt(c,k,zone);
  const dims={base:[54,12],heart:[16,16],bolt:[16,16],gear:[20,20],sound:[20,20],mute:[20,20]};
  const {g,r,p,line,oval,shine}=brush(c,...(dims[k]||[32,32]));
+ if(k==='staff'){
+   line(ink,9,29,21,10,4);line(bronze,9,29,21,10,3);line(gold,10,28,21,11,1);
+   oval('#66e7ff',22,8,6,6);g.globalCompositeOperation='destination-out';oval('#000',25,6,5,5);g.globalCompositeOperation='source-over';
+   oval(sun,17,13,3,3);r(white,16,12,2,2);shine(18,3,2,white);shine(27,13,2,'#8ff4ff');outline(c);return
+ }
  if(k==='axe'){
    line(bronze,4,26,23,7,3);line(gold,4,26,22,8);
    p(shade,7,8,15,3,21,6,27,3,26,10,29,15,25,24,22,19,16,13,10,10);
@@ -2774,11 +2790,12 @@ function render(){
  if(!loadout.length)return;
  const ready=phase==='play',w=loadout[hero.weapon],aim=targetEnemy();
  const skill=$('skill');
- skill.hidden=hero.spell==='none'&&hero.actor!=='gardo';
- skill.textContent=hero.spell==='none'?'':SPELLS[hero.spell].name+(hero.cd?' あと'+hero.cd:' ◆');
- if(hero.actor==='gardo'){
-   const dots=document.createElement('b');dots.className='charge';dots.textContent='◆'.repeat(hero.charge)+'◇'.repeat(CHARGE.max-hero.charge);skill.append(dots)
- }
+ const trait=hero.actor==='luna'?'全体魔法・ウォール':hero.actor==='gardo'?'MIRACLEのみ・高火力':'';
+ skill.hidden=hero.spell==='none'&&!trait;
+ skill.textContent=[hero.spell==='none'?'':SPELLS[hero.spell].name+(hero.cd?' あと'+hero.cd:' ◆'),trait].filter(Boolean).join('　');
+ $('strikeLabel').textContent=HEROES[hero.actor].mage?'魔法':'攻撃';
+ $('guardLabel').textContent=hero.actor==='luna'?'ウォール':hero.actor==='gardo'?'MIRACLE':'ガード';
+ $('guardCue').textContent=hero.actor==='luna'?'魔法の壁で防ぐ':hero.actor==='gardo'?'±'+timing.miracle+'msのみ成功':'輪が重なったら';
  $('health').textContent=hero.hp;$('power').textContent=hero.ap;
  $('hp').style.width=hero.hp/hero.maxHP*100+'%';
  [...$('ap').children].forEach((x,i)=>x.classList.toggle('full',i<hero.ap));
@@ -2805,9 +2822,10 @@ function render(){
  $('castHint').hidden=!spell.manual;
  if(spell.manual)$('castHint').textContent=castError()||'長押し '+spell.name+' AP'+spell.ap;
  $('ration').textContent='AP +'+meatAP();
- if($('blade').dataset.key!==w.art+w.hue){
-   drawHand($('hand'),w.art);
-   art($('blade'),w.art);$('blade').style.filter='hue-rotate('+(w.hue||0)+'deg)';$('blade').dataset.key=w.art+w.hue
+ const handArt=HEROES[hero.actor].mage?'staff':w.art,handKey=handArt+(HEROES[hero.actor].mage?'':w.hue);
+ if($('blade').dataset.key!==handKey){
+   drawHand($('hand'),handArt);
+   art($('blade'),handArt);$('blade').style.filter=HEROES[hero.actor].mage?'none':'hue-rotate('+(w.hue||0)+'deg)';$('blade').dataset.key=handKey
  }
  $('route').disabled=$('settings').disabled=$('book').disabled=!ready;
  $('status').classList.toggle('low',hero.hp<=60);
@@ -3078,12 +3096,36 @@ function counterImpact(e,wins){
  };
  kickField(3+wins,145)
 }
+// ルナは敵に近づかない。杖を掲げ、魔法弾を敵全員へ飛ばす全体攻撃。
+function castMagic(targets,duration,retreat){
+ const stance=$('stance'),field=$('field').getBoundingClientRect(),from=$('pivot').getBoundingClientRect();
+ stance.animate([{translate:'0'},{translate:'-7px 2px',offset:.35},{translate:'-3px 0'}],{duration,fill:'forwards'});
+ if(!calm.matches){
+   $('hand').animate([{transform:'none'},{transform:'translate(-4%,-10%) rotate(-24deg)',offset:.4},
+     {transform:'translate(6%,-14%) rotate(14deg)',offset:.75},{transform:'none'}],duration+retreat);
+   for(const t of targets){
+     const to=t.sprite.getBoundingClientRect(),bolt=document.createElement('i');
+     bolt.className='magicBolt';
+     bolt.style.left=(from.left+from.width/2-field.left)+'px';
+     bolt.style.top=(from.top+from.height/2-field.top)+'px';
+     if(t!==targets[0])bolt.style.width='24px';
+     $('field').append(bolt);
+     const dx=to.left+to.width/2-(from.left+from.width/2),dy=to.top+to.height/2-(from.top+from.height/2);
+     transient(bolt,[{transform:'translate(0,0) scale(.5)',opacity:.4},
+       {transform:'translate('+dx*.55+'px,'+(dy*.55-26)+'px) scale(1.1)',opacity:1,offset:.55},
+       {transform:'translate('+dx+'px,'+dy+'px) scale(1.5)',opacity:1}],duration);
+   }
+ }
+ return ()=>{
+   stance.animate([{translate:'-3px 0'},{translate:'0'}],{duration:retreat,easing:'ease-out'})
+ }
+}
 // 反撃にも選択中の武器を使う。通常の攻撃、反撃、必殺技とも1回だけ判定。
 async function playerStrike(e,wins,special){
- const w=loadout[hero.weapon];
+ const w=loadout[hero.weapon],mage=!!HEROES[hero.actor].mage;
  const dx=e.el.offsetLeft-$('hero').offsetLeft-$('hero').offsetWidth*(e.boss ? .76 : .59);
- const duration=scaledTime(165,wins),retreat=scaledTime(230,wins);
- const spent=!wins&&['axe','hammer'].includes(w.art)?hero.charge:0;
+ const duration=scaledTime(mage?300:165,wins),retreat=scaledTime(230,wins);
+ const spent=!wins&&!mage&&['axe','hammer'].includes(w.art)?hero.charge:0;
  if(spent)hero.charge=0;
  const thunder=wins===1&&hero.spell==='thunder'&&!hero.cd;
  if(thunder){
@@ -3098,44 +3140,63 @@ async function playerStrike(e,wins,special){
    [523,659,784,1047].forEach((note,i)=>tone(note,.26,note*1.01,'triangle',i*.043,.115));
  }
  // 必殺技の4音とパリィの余韻に、着弾音の枠を1つ残す。
- if(!special)tone(245,duration/1000,540+wins*65);
- const recover=swing(dx,duration,retreat,wins>0);
+ if(!special){
+   if(mage){tone(880,duration/1000,1560+wins*90,'sine',0,.09);tone(1320,duration/1000,1980,'triangle',.03,.05)}
+   else tone(245,duration/1000,540+wins*65);
+ }
+ // ルナは近づかず杖から全体魔法。他のキャラは敵へ踏み込んで叩く。
+ const targets=mage?[e,...enemies.filter(x=>x.hp&&x!==e)]:[e];
+ const recover=mage?castMagic(targets,duration,retreat):swing(dx,duration,retreat,wins>0);
  await sleep(duration);
  const defense=enemyDefense(e,wins),parried=defense==='PARRY',blocked=defense==='GUARD';
  if(parried||blocked)deflect(e,parried,wins);
+ const dead=[];
  if(parried){
    combo(0,0);pop(e.el,'PARRY',rose,special?'必殺技を弾いた！':'反撃！');
    showRally(wins,true)
  }else{
-   const critical=e.stunned>0||Math.random()<w.crit;
-   const exploit=e.role==='armor'&&(special||w.art==='axe'||w.art==='hammer');
-   const damage=Math.round(w.atk*scale*(critical?RULE.crit:1)*(blocked?PARRY.block:1)*(exploit?ENEMY_SCALE.armorWeakness:1));
-   const counterLanded=wins>0&&!blocked;
-   e.hp=Math.max(0,e.hp-damage);
-   if(thunder)transient(effectAt(e.sprite,'lightning'),[{opacity:1,scale:'1 .5'},{opacity:1,scale:'1 1'},{opacity:0}],300);
-   if(counterLanded)counterImpact(e,wins);
-   addStun(e,w.stun+spent*CHARGE.stun);
-   combo(1,damage);
-   const mark=blocked?'GUARD':special?'星降ろし':exploit?'弱点':wins?'反撃':critical?'会心':'';
-   pop(e.el,damage,blocked?'#98edff':critical||wins?sun:white,thunder?'星雷剣'+(special?'・必殺':''):mark);
-   burst(e.sprite,critical||wins?gold:silver);
-   if(!counterLanded){
-     tone(critical?1060:830,critical?.15:.085,250,'sawtooth',0,critical?.105:.055);
-     if(critical)tone(310,.19,117,'triangle',.012,.14)
+   let total=0,mainCritical=false;
+   for(const t of targets){
+     const main=t===e;
+     // 全体魔法の対象以外も、通常攻撃時だけガードで軽減されることがある。
+     const tBlocked=main?blocked:(!wins&&!t.stunned&&Math.random()*100<t.guardRate);
+     if(tBlocked&&!main)deflect(t,false,wins);
+     const critical=t.stunned>0||Math.random()<w.crit;
+     if(main)mainCritical=critical;
+     const exploit=t.role==='armor'&&(special||(!mage&&(w.art==='axe'||w.art==='hammer')));
+     const damage=Math.max(1,Math.round(w.atk*scale*(main?1:MAGE.splash)*(critical?RULE.crit:1)*(tBlocked?PARRY.block:1)*(exploit?ENEMY_SCALE.armorWeakness:1)));
+     total+=damage;
+     t.hp=Math.max(0,t.hp-damage);
+     if(main&&thunder)transient(effectAt(t.sprite,'lightning'),[{opacity:1,scale:'1 .5'},{opacity:1,scale:'1 1'},{opacity:0}],300);
+     if(main&&wins>0&&!blocked)counterImpact(t,wins);
+     addStun(t,main?w.stun+spent*CHARGE.stun:Math.round(w.stun/2));
+     const mark=tBlocked?'GUARD':special?'星降ろし':exploit?'弱点':wins?'反撃':critical?'会心':mage&&!main?'全体魔法':'';
+     pop(t.el,damage,tBlocked?'#98edff':critical||wins?sun:white,main&&thunder?'星雷剣'+(special?'・必殺':''):mark);
+     burst(t.sprite,mage?'#66e7ff':critical||wins?gold:silver);
+     struck(t,critical||wins>0);
+     if(special&&!calm.matches)starSparks(t.sprite,PARRY.limit);
+     if(!t.hp)dead.push(t)
    }
-   struck(e,critical||wins>0);
-   if(special&&!calm.matches)starSparks(e.sprite,PARRY.limit);
+   combo(targets.length,total);
+   const counterLanded=wins>0&&!blocked;
+   if(!counterLanded){
+     if(mage){tone(1180,.16,420,'sine',0,.1);tone(1760,.12,880,'triangle',.02,.06)}
+     else{
+       tone(mainCritical?1060:830,mainCritical?.15:.085,250,'sawtooth',0,mainCritical?.105:.055);
+       if(mainCritical)tone(310,.19,117,'triangle',.012,.14)
+     }
+   }
    if(counterLanded)await sleep(55)
  }
  recover();
- if(!e.hp){
-   run.kills++;addAP(RULE.killAP);if(selected===e)selected=null;
-   crumble(e)
+ for(const t of dead){
+   run.kills++;addAP(RULE.killAP);if(selected===t)selected=null;
+   crumble(t)
  }
  render();
  await sleep(parried?retreat+40:Math.max(290,scaledTime(390,wins)));
- e.el.classList.remove('deflect');
- if(!e.hp)e.el.hidden=true;
+ for(const t of targets)t.el.classList.remove('deflect');
+ for(const t of dead)t.el.hidden=true;
  return parried
 }
 // 応酬ごとに騎士のパリィ成功だけを数える。5回目は防御不能で必ず終了。
@@ -3261,6 +3322,7 @@ function guard(event){
  if(now<attack.start)return;
  attack.dt=Math.round(now-attack.impact);
  $('guard').classList.add('pressed');tone(470,.08,660);
+ if(hero.actor==='luna'){$('hero').classList.add('wallUp');setTimeout(()=>$('hero').classList.remove('wallUp'),380)}
  $('shieldArt').animate([{filter:'brightness(1.9) drop-shadow(0 0 10px cyan)'},{filter:'brightness(1)'}],300)
 }
 $('guard').onpointerdown=guard;
@@ -3337,12 +3399,12 @@ async function enemyStrike(e,wins,counter){
        $('shieldArt').animate([{filter:'brightness(2.5)'},{filter:'brightness(1)'}],125)
      }
      // 着弾後のMIRACLEと範囲外の遅い入力も誤差ログに残す。
-     if(elapsed>=duration+(attack.dt===null?timing.just+65:0))done();
+     if(elapsed>=duration+(attack.dt===null?(HEROES[hero.actor].miracleOnly?timing.miracle:timing.just)+65:0))done();
      else requestAnimationFrame(frame)
    }
    frame()
  });
- const dt=attack.dt,verdict=dt===null?'MISS':grade(dt,timing);
+ const dt=attack.dt,verdict=dt===null?'MISS':grade(dt,timing,hero.actor);
  attack=null;knight.classList.remove('aiming');b.classList.remove('ready','pressed');
  if(verdict==='GUARD'&&hero.actor==='gardo'&&hero.chargedTurn!==run.turns){
    hero.charge=Math.min(CHARGE.max,hero.charge+1);hero.chargedTurn=run.turns
@@ -3357,7 +3419,7 @@ async function enemyStrike(e,wins,counter){
    (move?.pierce?'貫通　':verdict==='MISS'?'大ダメージ　':'')+'HP −'+loss+(verdict==='JUST'?'　AP +'+hero.just:drain?'　AP −'+drain:'');
  const delta=dt===null?'入力なし':signed(dt)+'ms';
  recordGuard(e,counter,duration,verdict,delta,reward);
- pop(pivot,verdict==='MISS'?(dt===null?'失敗':dt<0?'早すぎ！':'遅すぎ！'):verdict==='GUARD'?'ガード':verdict,color,delta+'　'+reward);
+ pop(pivot,verdict==='MISS'?(dt===null?'失敗':dt<0?'早すぎ！':'遅すぎ！'):verdict==='GUARD'?(hero.actor==='luna'?'ウォール':'ガード'):verdict,color,delta+'　'+reward);
  guardSound(verdict,wins);
  if(riposte){
    // 判定後の光も、着弾点と同じ盾の星から広がる。
