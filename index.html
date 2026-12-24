@@ -955,13 +955,14 @@ dialog.box::backdrop{background:#09091ed6}
 <label for="speed">攻撃モーション<output id="timeOut"></output></label><input type="range" id="speed" min="600" max="900" step="10">
 <label for="miracle">MIRACLE 判定幅<output id="mirOut"></output></label><input id="miracle" type="range" min="0" max="100" step="1">
 <label for="just">JUST 判定幅<output id="justOut"></output></label><input id="just" type="range" min="1" max="250" step="1">
+<label for="normal">通常ガード判定幅<output id="normalOut"></output></label><input id="normal" type="range" min="2" max="400" step="1">
 <button type="button" class="subtle" id="nativeSpeed">敵ごとの速度に戻す</button>
 <div class="rates">
  <label for="enemyParry">敵パリィ率<output id="parryOut"></output></label>
  <input id="enemyParry" type="range" min="0" max="100" step="1" aria-describedby="parryHint">
  <p class="hint" id="parryHint"></p>
  <button type="button" class="subtle" id="nativeParry">敵ごとのパリィ率に戻す</button>
- <p class="hint">JUSTと通常ガードは着弾前のみ。着弾後はMIRACLEの範囲を過ぎると失敗。MIRACLEで自動反撃。成功時にAPが満タンなら全消費して必殺技。応酬中の5回目は必中です。</p>
+ <p class="hint">判定は着弾前から通常ガード→JUST→MIRACLEの順に狭くなります。通常ガードより早い入力も、MIRACLEの範囲を過ぎた遅い入力も失敗で、被ダメージが1.5倍になります。MIRACLEで自動反撃。成功時にAPが満タンなら全消費して必殺技。応酬中の5回目は必中です。</p>
 </div>
 </section>
 <section class="pane" hidden>
@@ -996,8 +997,15 @@ dialog.box::backdrop{background:#09091ed6}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const RULE={hp:220,ap:6,maxAP:10,shield:30,normal:400,just:120,miracle:40,
-  block:.5,perfect:.15,justAP:2,heal:20,meatAP:2,killAP:1,crit:1.8,stun:100,stunTurns:3};
+// ガード判定（dt=着弾との差ms、負が早い）:
+//   dt < -normal        早すぎ＝失敗（missDamage倍の大ダメージ）
+//   -normal 〜 -just-1  通常ガード（block倍）
+//   -just 〜 -miracle-1 JUST（perfect倍＋AP回復）
+//   ±miracle            MIRACLE（無傷＋自動反撃）
+//   dt > miracle        遅すぎ＝失敗（missDamage倍の大ダメージ）
+// MIRACLEを狙って待つほど、早すぎても遅すぎても大ダメージのリスクを背負う。
+const RULE={hp:220,ap:6,maxAP:10,shield:30,normal:240,just:120,miracle:40,
+  block:.5,perfect:.15,missDamage:1.5,justAP:2,heal:20,meatAP:2,killAP:1,crit:1.8,stun:100,stunTurns:3};
 const STARTERS=[
  {name:'短剣',art:'daggers',ap:2,atk:19,stun:10,crit:.20},
  {name:'剣',art:'sword',ap:3,atk:30,stun:18,crit:.10},
@@ -1327,7 +1335,7 @@ function newRun(){
 function equip(w,slot){
  loadout[slot]=w;hero.weapon=slot;record(w)
 }
-const timing={motion:null,just:RULE.just,miracle:RULE.miracle,parry:null};
+const timing={motion:null,normal:RULE.normal,just:RULE.just,miracle:RULE.miracle,parry:null};
 function parryRate(e){return timing.parry??e.parryRate}
 function scaledTime(base,depth){return Math.round(base*(1-PARRY.acceleration*depth))}
 function enemyDefense(e,wins){
@@ -1340,8 +1348,8 @@ function enemyDefense(e,wins){
 function grade(dt,t){
  if(Math.abs(dt)<=t.miracle)return 'MIRACLE';
  if(dt>=-t.just && dt< -t.miracle)return 'JUST';
- if(dt>=-RULE.normal && dt< -t.just)return 'GUARD';
- return 'MISS';
+ if(dt>=-(t.normal??RULE.normal) && dt< -t.just)return 'GUARD';
+ return 'MISS'; // 早すぎ（通常ガードより前）も遅すぎ（MIRACLEの後）も失敗＝大ダメージ
 }
 // 小さなドット絵用の整数座標描画
 function brush(c,w,h){
@@ -3267,7 +3275,7 @@ function defend(e,verdict,counter,special){
    return 0
  }
  // 端数の丸めでガード時の被ダメージがゼロにならないようにする。
- const multiplier=e.pierce?1:{JUST:RULE.perfect,GUARD:RULE.block,MISS:counter?POWER.enemy:1}[verdict];
+ const multiplier=e.pierce?1:{JUST:RULE.perfect,GUARD:RULE.block,MISS:counter?POWER.enemy:RULE.missDamage}[verdict];
  const baseLoss=Math.round(e.atk*multiplier);
  const shielded=hero.ward&&!e.pierce&&verdict!=='MISS';
  const loss=Math.max(1,Math.round(baseLoss*(shielded?SPELLS.barrier.rate:1)));
@@ -3346,10 +3354,10 @@ async function enemyStrike(e,wins,counter){
  const drain=Math.min(hero.ap,(verdict==='MISS'?move?.drain:verdict==='GUARD'?move?.guardDrain:0)||0);
  hero.ap-=drain;
  const reward=riposte?'HP +'+RULE.heal+(special?'　必殺・全AP消費':'　AP全回復'):
-   (move?.pierce?'貫通　':'')+'HP −'+loss+(verdict==='JUST'?'　AP +'+hero.just:drain?'　AP −'+drain:'');
+   (move?.pierce?'貫通　':verdict==='MISS'?'大ダメージ　':'')+'HP −'+loss+(verdict==='JUST'?'　AP +'+hero.just:drain?'　AP −'+drain:'');
  const delta=dt===null?'入力なし':signed(dt)+'ms';
  recordGuard(e,counter,duration,verdict,delta,reward);
- pop(pivot,verdict==='MISS'?'失敗':verdict==='GUARD'?'ガード':verdict,color,delta+'　'+reward);
+ pop(pivot,verdict==='MISS'?(dt===null?'失敗':dt<0?'早すぎ！':'遅すぎ！'):verdict==='GUARD'?'ガード':verdict,color,delta+'　'+reward);
  guardSound(verdict,wins);
  if(riposte){
    // 判定後の光も、着弾点と同じ盾の星から広がる。
@@ -3388,10 +3396,11 @@ function showTiming(){
  const live=enemies.find(e=>e.hp);
  $('speed').value=timing.motion??(live&&nextMove(live).motion)??live?.motion??700;
  $('speedHint').textContent=timing.motion===null?'敵と技ごとの速度を使用中':'全ての敵に共通の速度を使用中';
- $('miracle').value=timing.miracle;$('just').value=timing.just;
+ $('miracle').value=timing.miracle;$('just').value=timing.just;$('normal').value=timing.normal;
  $('timeOut').textContent=$('speed').value+' ms';
  $('mirOut').textContent='±'+timing.miracle+' ms';
- $('justOut').textContent='−'+timing.just+'〜−'+(timing.miracle+1)+' ms'
+ $('justOut').textContent='−'+timing.just+'〜−'+(timing.miracle+1)+' ms';
+ $('normalOut').textContent='−'+timing.normal+'〜−'+(timing.just+1)+' ms'
 }
 $('enemyParry').oninput=e=>{timing.parry=+e.target.value;showParry();render()};
 $('nativeParry').onclick=()=>{timing.parry=null;showParry();render()};
@@ -3456,14 +3465,16 @@ $('tuning').onclose=()=>{
 };
 
 $('speed').oninput=e=>{timing.motion=+e.target.value;showTiming()};
-$('miracle').oninput=e=>{timing.miracle=+e.target.value;timing.just=Math.max(timing.just,timing.miracle+1);showTiming()};
-$('just').oninput=e=>{timing.just=+e.target.value;timing.miracle=Math.min(timing.miracle,timing.just-1);showTiming()};
+$('miracle').oninput=e=>{timing.miracle=+e.target.value;timing.just=Math.max(timing.just,timing.miracle+1);timing.normal=Math.max(timing.normal,timing.just+1);showTiming()};
+$('just').oninput=e=>{timing.just=+e.target.value;timing.miracle=Math.min(timing.miracle,timing.just-1);timing.normal=Math.max(timing.normal,timing.just+1);showTiming()};
+$('normal').oninput=e=>{timing.normal=+e.target.value;timing.just=Math.min(timing.just,timing.normal-1);timing.miracle=Math.min(timing.miracle,timing.just-1);showTiming()};
 $('ap').innerHTML='<i></i>'.repeat(RULE.maxAP);
 // 購入した段階を初期値として反映。以後の微調整は従来どおりパネルから行う。
 function applyDefaults(key){
  if(!key||key==='parry'){
    timing.miracle=RULE.miracle+boost('parry');
-   timing.just=Math.max(timing.just,timing.miracle+1)
+   timing.just=Math.max(timing.just,timing.miracle+1);
+   timing.normal=Math.max(timing.normal,timing.just+1)
  }
  for(const f of fields){
    if(f.obj===RULE&&f.key==='meatAP'&&(!key||key==='meat')){
