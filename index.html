@@ -670,6 +670,14 @@ dialog.box::backdrop{background:#09091ed6}
 .testSet{display:flex;gap:8px;align-items:stretch}
 .testSet input{flex:1;min-width:0;margin:0;padding:9px 10px;border:1px solid #535e87;border-radius:6px;background:#10152e;color:#fff;font-size:16px;text-align:center}
 .testSet .confirm{width:auto;padding-inline:16px}
+#testMode .testHead{margin:18px 0 8px;font-size:15px}
+.testHero{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #3d4470;border-radius:6px;background:#141834;margin-bottom:8px}
+.testHero canvas{width:28px;height:28px;flex:none}
+.testHeroName{flex:1;font-weight:700}
+.testHeroName small{display:block;font-weight:400;opacity:.8}
+.testHero button{padding:8px 12px;border:1px solid #696f91;border-radius:6px;background:#202342;color:#eaeafa;font-weight:700}
+.testHero button:disabled{opacity:.45}
+.testHero button.on{background:linear-gradient(#fbd993,#d9954c);color:#311e30;border-color:#ffecb0}
 #store .hint{color:#fff1c5}
 #result .bottomRow .subtle{margin:0 0 12px}
 #retry{width:100%}
@@ -901,7 +909,7 @@ dialog.box::backdrop{background:#09091ed6}
 </dialog>
 <dialog id="testMode" class="box" aria-label="テストモード">
  <h2>テストモード</h2>
- <p class="hint">星の欠片の所持数を直接変更します。変更はすぐに保存されます。</p>
+ <p class="hint">星の欠片の所持数と冒険者の解放状態を直接変更します。変更はすぐに保存されます。</p>
  <div class="wallet testWallet"><canvas data-art="shard"></canvas>星の欠片 <b id="testBalance">0</b></div>
  <div class="testGrid">
   <button type="button" data-shard-delta="-100">−100</button>
@@ -913,6 +921,8 @@ dialog.box::backdrop{background:#09091ed6}
  </div>
  <label for="testShardInput">任意の数に設定</label>
  <div class="testSet"><input id="testShardInput" type="number" min="0" step="1" inputmode="numeric"><button class="confirm" id="testShardApply" type="button">設定する</button></div>
+ <h3 class="testHead">冒険者の解放</h3>
+ <div id="testHeroes"></div>
  <p class="hint" id="testNote" role="status"></p>
  <button class="subtle" id="testClose" type="button">閉じる</button>
 </dialog>
@@ -3594,9 +3604,36 @@ $('doRespec').onclick=()=>{
  $('respec').close();
  showStore('振り直しました。星の欠片 '+refund+'個が戻り、所持は '+progress.shards+'個です。')
 };
+function renderTestHeroes(){
+ $('testHeroes').innerHTML=Object.entries(HEROES).map(([id,a])=>{
+  const owned=progress.owned.includes(id),fixed=!a.cost;
+  return '<div class="testHero">'+icon(id)+'<span class="testHeroName">'+a.name+'<small>'+(fixed?'最初から解放済み':owned?'解放済み':'未解放（通常は欠片'+a.cost+'個）')+'</small></span>'+
+   '<button type="button" data-test-hero="'+id+'" '+(fixed?'disabled':owned?'class="on"':'')+' aria-pressed="'+owned+'">'+(fixed?'解放済み':owned?'未解放に戻す':'解放する')+'</button></div>'
+ }).join('')+'<button type="button" class="subtle" id="testHeroAll">全員解放する</button>';
+ paintIcons($('testHeroes'));
+ $('testHeroes').querySelectorAll('[data-test-hero]').forEach(b=>b.onclick=()=>toggleTestHero(b.dataset.testHero));
+ $('testHeroAll').onclick=()=>{
+  progress.owned=Object.keys(HEROES);saveProgress();syncTestMode();
+  $('testNote').textContent='冒険者を全員解放しました。欠片は減っていません。'
+ }
+}
+function toggleTestHero(id){
+ const a=HEROES[id];if(!a||!a.cost)return;
+ if(progress.owned.includes(id)){
+  progress.owned=progress.owned.filter(x=>x!==id);
+  if(progress.actor===id)progress.actor='knight';
+  saveProgress();syncTestMode();
+  $('testNote').textContent=a.name+'を未解放に戻しました。'
+ }else{
+  progress.owned.push(id);
+  saveProgress();syncTestMode();
+  $('testNote').textContent=a.name+'を解放しました。欠片は減っていません。'
+ }
+}
 function syncTestMode(){
  $('testBalance').textContent=progress.shards;
  $('testShardInput').value=progress.shards;
+ renderTestHeroes();
  showBalance();
  if($('store').open)showStore($('purchaseNote').textContent)
 }
