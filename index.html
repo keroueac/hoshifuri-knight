@@ -655,6 +655,21 @@ dialog.box::backdrop{background:#09091ed6}
 .tiers .lit{background:#ffdf7b;outline-color:#bf8645}
 #clearData{display:block;margin:14px auto 0;color:#eab1ae;padding:5px;font-size:12px}
 #doClear{background:#952c48}
+#testOpen{position:absolute;top:max(18px,env(safe-area-inset-top));left:clamp(14px,3vw,60px);padding:8px 12px;border:1px solid #7d86b8;border-radius:8px;background:#0f1129df;color:#dfe6ff;font-size:13px;font-weight:700;box-shadow:0 3px #070b21}
+#respecShop{margin-bottom:10px}
+#respecShop:disabled{opacity:.45;cursor:default}
+#doRespec{background:linear-gradient(#fbd993,#d9954c);color:#311e30;border-color:#ffecb0;font-weight:900}
+#respecText{white-space:pre-line}
+.shopTools{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.shopTools button{margin:10px 0 0;padding:5px;font-size:12px;color:#cdd6f4}
+.shopTools #clearData{margin:10px 0 0}
+#testMode .testWallet{margin:0 auto 14px;width:fit-content}
+.testGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.testGrid button{padding:10px 4px;border:1px solid #696f91;border-radius:6px;background:#202342;color:#eaeafa;font-weight:700}
+#testMode label{display:block;margin-bottom:6px}
+.testSet{display:flex;gap:8px;align-items:stretch}
+.testSet input{flex:1;min-width:0;margin:0;padding:9px 10px;border:1px solid #535e87;border-radius:6px;background:#10152e;color:#fff;font-size:16px;text-align:center}
+.testSet .confirm{width:auto;padding-inline:16px}
 #store .hint{color:#fff1c5}
 #result .bottomRow .subtle{margin:0 0 12px}
 #retry{width:100%}
@@ -852,6 +867,7 @@ dialog.box::backdrop{background:#09091ed6}
 <dialog id="home" aria-label="星降りの騎士 〜星環の迷宮〜" tabindex="-1">
  <div id="cover">
   <canvas id="sunset"></canvas>
+  <button id="testOpen" type="button">テストモード</button>
   <div class="wallet"><canvas data-art="shard"></canvas>星の欠片 <b id="balance">0</b></div>
   <div class="mast">
    <div class="sigil"><canvas data-art="star"></canvas></div>
@@ -869,13 +885,36 @@ dialog.box::backdrop{background:#09091ed6}
  <div class="shopHead"><h2>ショップ</h2><div class="wallet"><canvas data-art="shard"></canvas>星の欠片 <b id="shopMoney"></b></div></div>
  <p class="hint" id="purchaseNote" role="status"></p>
  <div id="products"></div>
+ <button class="confirm" id="respecShop">強化を振り直す</button>
  <button class="confirm" id="leaveShop">タイトルに戻る</button>
- <button id="clearData">通貨・購入状態をリセット</button>
+ <div class="shopTools"><button id="testOpenShop" type="button">テストモード</button><button id="clearData">全て消去する（欠片は戻りません）</button></div>
 </dialog>
 <dialog id="erase" class="box">
  <h2>進行をリセットしますか？</h2>
  <p class="hint">星の欠片とショップの全強化を消去します。武器図鑑は残ります。この操作は取り消せません。</p>
  <div class="bottomRow"><button class="subtle" id="cancelClear">キャンセル</button><button class="subtle" id="doClear">リセットする</button></div>
+</dialog>
+<dialog id="respec" class="box" aria-label="強化の振り直し">
+ <h2>強化を振り直しますか？</h2>
+ <p class="hint" id="respecText"></p>
+ <div class="bottomRow"><button class="subtle" id="cancelRespec">キャンセル</button><button class="subtle" id="doRespec">振り直す</button></div>
+</dialog>
+<dialog id="testMode" class="box" aria-label="テストモード">
+ <h2>テストモード</h2>
+ <p class="hint">星の欠片の所持数を直接変更します。変更はすぐに保存されます。</p>
+ <div class="wallet testWallet"><canvas data-art="shard"></canvas>星の欠片 <b id="testBalance">0</b></div>
+ <div class="testGrid">
+  <button type="button" data-shard-delta="-100">−100</button>
+  <button type="button" data-shard-delta="-10">−10</button>
+  <button type="button" data-shard-delta="10">＋10</button>
+  <button type="button" data-shard-delta="100">＋100</button>
+  <button type="button" data-shard-delta="1000">＋1000</button>
+  <button type="button" data-shard-set="0">0にする</button>
+ </div>
+ <label for="testShardInput">任意の数に設定</label>
+ <div class="testSet"><input id="testShardInput" type="number" min="0" step="1" inputmode="numeric"><button class="confirm" id="testShardApply" type="button">設定する</button></div>
+ <p class="hint" id="testNote" role="status"></p>
+ <button class="subtle" id="testClose" type="button">閉じる</button>
 </dialog>
 <dialog id="atlas" aria-label="星環の迷宮のマップ" tabindex="-1">
  <canvas id="vista"></canvas>
@@ -3454,8 +3493,23 @@ function upgradeLabel(k,n){
   case 'supplies':return n+'個'
  }
 }
+function shopRefund(){
+ let total=0;
+ for(const k in UP){
+  // 道具枠は最初の1枠が初期解放なので、購入分は2枠目以降の価格だけを数える。
+  const first=k==='itemSlots'?1:0;
+  for(let i=first;i<progress.levels[k];i++)total+=UP[k].prices[i]
+ }
+ for(const id of progress.owned)total+=HEROES[id].cost||0;
+ return total
+}
+function refreshRespecButton(){
+ const refund=shopRefund(),button=$('respecShop');
+ button.disabled=!refund;
+ button.textContent=refund?'強化を振り直す（欠片 '+refund+'個が戻る）':'強化を振り直す（購入済みの強化なし）'
+}
 function showStore(note){
- showBalance();
+ showBalance();refreshRespecButton();
  $('purchaseNote').textContent=persistent?(note||'購入した強化は次のランからずっと有効です。'):'保存できないため、強化はこのページ内のみ有効です。';
  $('products').innerHTML=Object.entries(UP).map(([k,d])=>{
    const n=progress.levels[k],max=n===d.prices.length,cost=d.prices[n];
@@ -3523,9 +3577,49 @@ $('doClear').onclick=()=>{
  progress=emptyProgress();saveProgress();applyDefaults();
  $('erase').close();showStore('通貨と購入状態をリセットしました。')
 };
+$('respecShop').onclick=()=>{
+ const refund=shopRefund();
+ if(!refund)return;
+ $('respecText').textContent='ショップで購入した全ての強化と、解放した冒険者を未購入に戻し、使った星の欠片 '+refund+'個を返却します。\n現在の所持 '+progress.shards+'個 → '+(progress.shards+refund)+'個になります。星の欠片がゼロになるわけではありません。';
+ $('respec').showModal()
+};
+$('cancelRespec').onclick=()=>$('respec').close();
+$('doRespec').onclick=()=>{
+ const refund=shopRefund();
+ if(!refund){$('respec').close();return}
+ progress.shards+=refund;
+ progress.levels=emptyProgress().levels;
+ progress.owned=['knight'];progress.actor='knight';
+ saveProgress();applyDefaults();
+ $('respec').close();
+ showStore('振り直しました。星の欠片 '+refund+'個が戻り、所持は '+progress.shards+'個です。')
+};
+function syncTestMode(){
+ $('testBalance').textContent=progress.shards;
+ $('testShardInput').value=progress.shards;
+ showBalance();
+ if($('store').open)showStore($('purchaseNote').textContent)
+}
+function setTestShards(value){
+ if(!Number.isFinite(value)){$('testNote').textContent='0以上の整数を入れてください。';return}
+ progress.shards=Math.max(0,Math.min(999999999,Math.floor(value)));
+ saveProgress();syncTestMode();
+ $('testNote').textContent='星の欠片を '+progress.shards+'個にしました。'
+}
+function openTestMode(){
+ $('testNote').textContent='';syncTestMode();
+ if(!$('testMode').open)$('testMode').showModal()
+}
+$('testOpen').onclick=openTestMode;
+$('testOpenShop').onclick=openTestMode;
+$('testClose').onclick=()=>$('testMode').close();
+document.querySelectorAll('[data-shard-delta]').forEach(b=>b.onclick=()=>setTestShards(progress.shards+Number(b.dataset.shardDelta)));
+document.querySelectorAll('[data-shard-set]').forEach(b=>b.onclick=()=>setTestShards(Number(b.dataset.shardSet)));
+$('testShardApply').onclick=()=>setTestShards($('testShardInput').value===''?NaN:Number($('testShardInput').value));
+$('testShardInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('testShardApply').click()}};
 $('returnHome').onclick=()=>{$('result').close();titleScreen()};
 new ResizeObserver(drawCover).observe($('cover'));
-applyDefaults();titleScreen();landscape();bob($('bodyArt'),1470);requestAnimationFrame(atmosphere);
+applyDefaults();titleScreen();if(new URLSearchParams(location.search).has('test'))openTestMode();landscape();bob($('bodyArt'),1470);requestAnimationFrame(atmosphere);
 $('launchHelp').remove();
 new ResizeObserver(landscape).observe($('field'));
 </script>
